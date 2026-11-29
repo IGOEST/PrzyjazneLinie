@@ -284,5 +284,6 @@
 
     <string name="enable_recording">Włącz nagrywanie</string>
     <string name="back_button_text">WRÓĆ</string>
+    <string name="results_accuracy_level">Poziom dokładności</string>
 
 </resources>

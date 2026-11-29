@@ -55,12 +55,24 @@ import kotlin.time.Duration.Companion.milliseconds
 import android.graphics.pdf.PdfDocument
 import android.graphics.Paint
 import android.media.MediaPlayer
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalConfiguration
+import com.composables.core.ScrollArea
+import com.composables.core.Thumb
+import com.composables.core.VerticalScrollbar
+import com.composables.core.rememberScrollAreaState
 import com.example.friendlylines.child_app.reinforcements.ConfettiOverlay
 import com.example.friendlylines.child_app.reinforcements.ReinforcementEvent
 import com.example.friendlylines.child_app.reports.CsvExporter
 import com.example.friendlylines.child_app.reports.PdfExporter
 import com.example.friendlylines.child_app.reports.ReportBuilder
+import com.example.friendlylines.therapist_app.ui.materials.components.SCROLLBAR_SHAPE
+import com.example.friendlylines.therapist_app.ui.materials.components.SCROLLBAR_WIDTH
 
 @Composable
 fun ResultsScreen(
@@ -183,12 +195,10 @@ fun ResultsScreen(
                     horizontalArrangement = Arrangement.spacedBy(16.dp.scaled()),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val patternResultsScroll = rememberScrollState()
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxHeight()
-                            .verticalScroll(patternResultsScroll),
+                            .fillMaxHeight(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(32.dp.scaled())
                     ) {
@@ -225,53 +235,96 @@ fun ResultsScreen(
                                 }
                             )
                         }
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(16.dp.scaled())
-                        ) {
-                            ResultInfoRow(
-                                label = stringResource(id = R.string.pattern_color_text) + ": ",
-                                value = PatternConfigColors.nameFor(config.patternColor.key)
-                            )
-                            ResultInfoRow(
-                                label = stringResource(id = R.string.drawing_color_text) + ": ",
-                                value = PatternConfigColors.nameFor(config.traceColor.key)
-                            )
-                            ResultInfoRow(
-                                label = stringResource(id = R.string.background_color_text) + ": ",
-                                value = PatternConfigColors.nameFor(config.backgroundColor.key)
-                            )
-                            ResultInfoRow(
-                                label = stringResource(id = R.string.pattern_thickness_text) + ": ",
-                                value = when (config.patternThickness) {
-                                    "THIN" -> stringResource(R.string.thin_label_text)
-                                    "MEDIUM" -> stringResource(R.string.medium_label_text)
-                                    "THICK" -> stringResource(R.string.thick_label_text)
-                                    else -> config.patternThickness
+                        val patternResultsListState = rememberLazyListState()
+                        val patternResultsScroll = rememberScrollAreaState(patternResultsListState)
+                        ScrollArea(
+                            state = patternResultsScroll,
+                            modifier = Modifier.weight(1f)
+                        ){
+                            Row(
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                LazyColumn(
+                                    modifier = Modifier.weight(1f),
+                                    state = patternResultsListState,
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(16.dp.scaled())
+                                ) {
+                                    item {
+                                        ResultInfoRow(
+                                            label = stringResource(id = R.string.results_correct_covering) + ": ",
+                                            value = "${selectedPattern.insideArea}%"
+                                        )
+                                    }
+                                    item {
+                                        ResultInfoRow(
+                                            label = stringResource(id = R.string.results_line_out_of_bounds) + ": ",
+                                            value = "${selectedPattern.outsideArea}%"
+                                        )
+                                    }
+                                    item {
+                                        ResultInfoRow(
+                                            label = stringResource(id = R.string.results_correct_shape) + ": ",
+                                            value = "${selectedPattern.shapeMatch}%"
+                                        )
+                                    }
+                                    item {
+                                        ResultInfoRow(
+                                            label = stringResource(id = R.string.results_correct_starting_point_1) + " " + stringResource(
+                                                id = R.string.results_correct_starting_point_2
+                                            ) + ": ",
+                                            value = if (selectedPattern.correctStartingPoint)
+                                                stringResource(id = R.string.results_yes)
+                                            else
+                                                stringResource(id = R.string.results_no)
+                                        )
+                                    }
+                                    item {
+                                        ResultInfoRow(
+                                            label = stringResource(id = R.string.pattern_thickness_text) + ": ",
+                                            value = when (config.patternThickness) {
+                                                "THIN" -> stringResource(R.string.thin_label_text)
+                                                "MEDIUM" -> stringResource(R.string.medium_label_text)
+                                                "THICK" -> stringResource(R.string.thick_label_text)
+                                                else -> config.patternThickness
+                                            }
+                                        )
+                                    }
+                                    item {
+                                        ResultInfoRow(
+                                            label = stringResource(id = R.string.pattern_color_text) + ": ",
+                                            value = PatternConfigColors.nameFor(config.patternColor.key)
+                                        )
+                                    }
+                                    item {
+                                        ResultInfoRow(
+                                            label = stringResource(id = R.string.drawing_color_text) + ": ",
+                                            value = PatternConfigColors.nameFor(config.traceColor.key)
+                                        )
+                                    }
+                                    item {
+                                        ResultInfoRow(
+                                            label = stringResource(id = R.string.background_color_text) + ": ",
+                                            value = PatternConfigColors.nameFor(config.backgroundColor.key)
+                                        )
+                                    }
                                 }
-                            )
-                            ResultInfoRow(
-                                label = stringResource(id = R.string.results_correct_covering) + ": ",
-                                value = "${selectedPattern.insideArea}%"
-                            )
-                            ResultInfoRow(
-                                label = stringResource(id = R.string.results_line_out_of_bounds) + ": ",
-                                value = "${selectedPattern.outsideArea}%"
-                            )
-                            ResultInfoRow(
-                                label = stringResource(id = R.string.results_correct_shape) + ": ",
-                                value = "${selectedPattern.shapeMatch}%"
-                            )
-                            ResultInfoRow(
-                                label = stringResource(id = R.string.results_correct_starting_point_1) + " " + stringResource(
-                                    id = R.string.results_correct_starting_point_2
-                                ) + ": ",
-                                value = if (selectedPattern.correctStartingPoint)
-                                    stringResource(id = R.string.results_yes)
-                                else
-                                    stringResource(id = R.string.results_no)
-                            )
+
+                                Spacer(modifier = Modifier.width(16.dp.scaled()))
+
+                                VerticalScrollbar(
+                                    modifier = Modifier
+                                        .fillMaxHeight()
+                                        .width(SCROLLBAR_WIDTH.scaled())
+                                ) {
+                                    Thumb(
+                                        Modifier.background(
+                                            color = FriendlyLinesColors.PrimaryFriendlyLines.P700,
+                                            shape = RoundedCornerShape(SCROLLBAR_SHAPE.scaled())
+                                        )
+                                    )
+                                }
+                            }
                         }
                     }
                     VerticalDivider(
@@ -281,12 +334,10 @@ fun ResultsScreen(
                         thickness = 3.dp.scaled(),
                         color = FriendlyLinesColors.PrimaryFriendlyLines.P700
                     )
-                    val stepResultsScroll = rememberScrollState()
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxHeight()
-                            .verticalScroll(stepResultsScroll),
+                            .fillMaxHeight(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(32.dp.scaled())
                     ) {
@@ -295,37 +346,86 @@ fun ResultsScreen(
                             color = FriendlyLinesColors.PrimaryFriendlyLines.P1000,
                             style = FriendlyLinesTextStyles.headingH4Medium
                         )
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.Start,
-                            verticalArrangement = Arrangement.spacedBy(16.dp.scaled())
-                        ) {
-                            ResultInfoRow(
-                                label = stringResource(id = R.string.results_correct_covering) + ": ",
-                                value = "${learningStepResult.correctCoverage}%"
-                            )
-                            ResultInfoRow(
-                                label = stringResource(id = R.string.results_line_out_of_bounds) + ": ",
-                                value = "${learningStepResult.lineOutOfBounds}%"
-                            )
-                            ResultInfoRow(
-                                label = stringResource(id = R.string.results_correct_shape) + ": ",
-                                value = "${learningStepResult.shapeMatch}%"
-                            )
-                            ResultInfoRow(
-                                label = stringResource(id = R.string.results_starting_point_1) + " " + stringResource(
-                                    id = R.string.results_starting_point_2
-                                ) + ": ",
-                                icon = if (learningStepResult.showStartingPoint) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank
-                            )
-                            ResultInfoRow(
-                                label = stringResource(id = R.string.results_test_mode) + ": ",
-                                icon = if (learningStepResult.testMode) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank
-                            )
-                            ResultInfoRow(
-                                label = stringResource(id = R.string.time_limit) + ": ",
-                                value = "${learningStepResult.timeLimit} s"
-                            )
+                        val stepResultsListState = rememberLazyListState()
+                        val stepResultsScroll = rememberScrollAreaState(stepResultsListState)
+                        ScrollArea(
+                            state = stepResultsScroll,
+                            modifier = Modifier.weight(1f)
+                        ){
+                            Row(
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                LazyColumn(
+                                    modifier = Modifier.weight(1f),
+                                    horizontalAlignment = Alignment.Start,
+                                    verticalArrangement = Arrangement.spacedBy(16.dp.scaled())
+                                ) {
+                                    item {
+                                        ResultInfoRow(
+                                            label = stringResource(id = R.string.results_correct_covering) + ": ",
+                                            value = "${learningStepResult.correctCoverage}%"
+                                        )
+                                    }
+                                    item {
+                                        ResultInfoRow(
+                                            label = stringResource(id = R.string.results_line_out_of_bounds) + ": ",
+                                            value = "${learningStepResult.lineOutOfBounds}%"
+                                        )
+                                    }
+                                    item {
+                                        ResultInfoRow(
+                                            label = stringResource(id = R.string.results_correct_shape) + ": ",
+                                            value = "${learningStepResult.shapeMatch}%"
+                                        )
+                                    }
+                                    item {
+                                        ResultInfoRow(
+                                            label = stringResource(R.string.results_accuracy_level) + ": ",
+                                            value = when (learningStepResult.accuracyLevel) {
+                                                "EASY" -> stringResource(R.string.easy_label_text)
+                                                "MEDIUM" -> stringResource(R.string.medium_label_text)
+                                                "HARD" -> stringResource(R.string.hard_label_text)
+                                                else -> learningStepResult.accuracyLevel
+                                            }
+                                        )
+                                    }
+                                    item {
+                                        ResultInfoRow(
+                                            label = stringResource(id = R.string.results_starting_point_1) + " " + stringResource(
+                                                id = R.string.results_starting_point_2
+                                            ) + ": ",
+                                            icon = if (learningStepResult.showStartingPoint) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank
+                                        )
+                                    }
+                                    item {
+                                        ResultInfoRow(
+                                            label = stringResource(id = R.string.results_test_mode) + ": ",
+                                            icon = if (learningStepResult.testMode) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank
+                                        )
+                                    }
+                                    item {
+                                        ResultInfoRow(
+                                            label = stringResource(id = R.string.time_limit) + ": ",
+                                            value = "${learningStepResult.timeLimit} s"
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.width(16.dp.scaled()))
+
+                                VerticalScrollbar(
+                                    modifier = Modifier
+                                        .fillMaxHeight()
+                                        .width(SCROLLBAR_WIDTH.scaled())
+                                ) {
+                                    Thumb(
+                                        Modifier.background(
+                                            color = FriendlyLinesColors.PrimaryFriendlyLines.P700,
+                                            shape = RoundedCornerShape(SCROLLBAR_SHAPE.scaled())
+                                        )
+                                    )
+                                }
+                            }
                         }
                     }
                 }

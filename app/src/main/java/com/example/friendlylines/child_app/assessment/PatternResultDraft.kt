@@ -1,6 +1,7 @@
 package com.example.friendlylines.child_app.ui
 
 import androidx.compose.ui.unit.Dp
+import com.example.shared.data.drafts.AccuracyLevel
 import com.example.shared.data.drafts.ColorOption
 import com.example.shared.data.models.PointWithTime
 
@@ -26,6 +27,7 @@ data class LearningStepResult(
     val timeLimit: Int,
     val attempts: Int,
     val randomPatternOrder: Boolean,
+    val accuracyLevel: String,
     val exampleKey: String? = null,
     val praiseWords: Set<String>,
     val praiseWordsEnabled: Boolean,

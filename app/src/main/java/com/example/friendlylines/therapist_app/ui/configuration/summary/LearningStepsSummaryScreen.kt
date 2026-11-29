@@ -82,9 +82,7 @@ fun LearningStepsSummaryScreen(
                         .fillMaxHeight()
                         .padding(end = CONTENT_PADDING.scaled())
                 ) {
-                    LearningStepSummaryBox(
-                        state = summaryTable
-                    )
+                    LearningStepSummaryBox(state = summaryTable)
                 }
 
                 Column(

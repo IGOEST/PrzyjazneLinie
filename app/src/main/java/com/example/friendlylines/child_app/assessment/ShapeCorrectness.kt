@@ -6,6 +6,8 @@ import kotlin.math.acos
 import kotlin.math.pow
 import kotlin.math.sqrt
 import androidx.compose.ui.geometry.Offset
+import com.example.friendlylines.therapist_app.ui.materials.create_new.componenets.getStartingPoint
+import com.example.shared.data.models.PatternDrawing
 
 data class ShapeAssessmentResult(
     val score: Float,   // 0.0 = very different, 1.0 = identical
@@ -534,10 +536,16 @@ object StartingPointCheck {
     fun isCorrect(
         userStrokes: List<List<Offset>>,
         patternStrokes: List<List<Offset>>,
-        tolerancePx: Float = 10f
+        tolerancePx: Float = 10f,
+        patternKey: String? = null
     ): Boolean {
         val userStart = userStrokes.firstOrNull()?.firstOrNull() ?: return false
-        val patternStart = patternStrokes.firstOrNull()?.firstOrNull() ?: return true
+//        val patternStart = patternStrokes.firstOrNull()?.firstOrNull() ?: return true
+        val patternDrawing = PatternDrawing(
+            strokes = patternStrokes.map { stroke -> stroke.map { Point(it.x, it.y) } }
+        )
+        val patternPoint = patternDrawing.getStartingPoint(patternKey) ?: return true
+        val patternStart = Offset(patternPoint.x, patternPoint.y)
         return (userStart - patternStart).getDistance() <= tolerancePx
     }
 }

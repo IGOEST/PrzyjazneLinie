@@ -295,7 +295,8 @@ class ChildViewModel  @Inject constructor(
             StartingPointCheck.isCorrect(
                 userStrokes = currentState.userStrokes,
                 patternStrokes = patternPx,
-                tolerancePx = tolerance * density   // margin
+                tolerancePx = tolerance * density,   // margin
+                patternKey = patternResult.exampleKey
             )
         } else false
 
@@ -748,6 +749,7 @@ class ChildViewModel  @Inject constructor(
                     timeLimit = if (testMode) step.test.timeLimit else step.learning.timeLimit,
                     attempts = if (testMode) 1 else step.learning.attempts,
                     randomPatternOrder = if (testMode) false else step.learning.randomPatternOrder,
+                    accuracyLevel = currentAccuracyLevel.name,
                     praiseWordsEnabled = step.reinforcements.praiseWordsEnabled,
                     praiseWords = step.reinforcements.enabledPraiseWords,
                     animationsEnabled = step.reinforcements.animationsEnabled,

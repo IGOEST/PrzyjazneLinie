@@ -269,6 +269,7 @@
 
     <string name="enable_recording">Enable recording</string>
     <string name="back_button_text">BACK</string>
+    <string name="results_accuracy_level">Accuracy level</string>
 
 
 </resources>
