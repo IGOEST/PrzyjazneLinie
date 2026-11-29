@@ -141,11 +141,14 @@ class ChildViewModel  @Inject constructor(
     /**
      * DRAWING INPUT HANDLING
      */
-
+    private var strokeAccepted = false
 
     private fun handlePointerDown(position: Offset) {
+        strokeAccepted = false
         if (_state.value.isReinforcementPlaying) return
-        if(!isValidStartingPosition(position)) return
+        // only first strokes starting point is restricted
+        if (_state.value.userStrokes.isEmpty() && !isValidStartingPosition(position)) return
+        strokeAccepted = true
         stopTimeLimitCountdown()
         finishTimerJob?.cancel()
 
@@ -167,7 +170,7 @@ class ChildViewModel  @Inject constructor(
     }
 
     private fun handlePointerMove(position: Offset, pressure: Float) {
-        if (_state.value.isReinforcementPlaying) return
+        if (_state.value.isReinforcementPlaying || !strokeAccepted) return
 
         if (_recordingEnabled.value) {
             val timeReached = (SystemClock.elapsedRealtime() - attemptStartedAt) / 1000f
@@ -197,7 +200,7 @@ class ChildViewModel  @Inject constructor(
     }
 
     private fun handlePointerUp() {
-        if (_state.value.isReinforcementPlaying) return
+        if (_state.value.isReinforcementPlaying || !strokeAccepted) return
 
         val state = _state.value
         val patternStrokes = state.currentPatternDrawing?.strokes?.size ?: 1
