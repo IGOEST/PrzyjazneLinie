@@ -129,7 +129,8 @@ object ReportBuilder {
                 "pointNumber",
                 "x",
                 "y",
-                "timeReached"
+                "timeReached",
+                "pressure"
             ).joinToString(",")
         )
 
@@ -151,7 +152,8 @@ object ReportBuilder {
                                 csv(pointIndex + 1),
                                 csv(decimal(timedPoint.point.x)),
                                 csv(decimal(timedPoint.point.y)),
-                                csv(decimal(timedPoint.timeReached))
+                                csv(decimal(timedPoint.timeReached)),
+                                csv(decimal(timedPoint.pressure))
                             ).joinToString(",")
                         )
                     }

@@ -126,7 +126,7 @@ class ChildViewModel  @Inject constructor(
     fun onEvent(event: ChildMainEvent) {
         when (event) {
             is ChildMainEvent.OnPointerDown -> handlePointerDown(event.position)
-            is ChildMainEvent.OnPointerMove -> handlePointerMove(event.position)
+            is ChildMainEvent.OnPointerMove -> handlePointerMove(event.position, event.pressure)
             is ChildMainEvent.OnPointerUp -> handlePointerUp()
             is ChildMainEvent.OnCanvasSizeChanged -> {canvasSize = event.size}
             is ChildMainEvent.ToggleMenu -> handleToggleMenu()
@@ -141,37 +141,50 @@ class ChildViewModel  @Inject constructor(
     /**
      * DRAWING INPUT HANDLING
      */
+
+
     private fun handlePointerDown(position: Offset) {
         if (_state.value.isReinforcementPlaying) return
         if(!isValidStartingPosition(position)) return
         stopTimeLimitCountdown()
         finishTimerJob?.cancel()
 
-        val timeReached = (SystemClock.elapsedRealtime() - attemptStartedAt)/1000f
-        recordedStrokes.add(
-            mutableListOf(
-                PointWithTime(
-                    point = Point(x=position.x, y=position.y),
-                    timeReached = timeReached
+        if (_recordingEnabled.value) {
+            val timeReached = (SystemClock.elapsedRealtime() - attemptStartedAt) / 1000f
+            recordedStrokes.add(
+                mutableListOf(
+                    PointWithTime(
+                        point = Point(x = position.x, y = position.y),
+                        timeReached = timeReached
+                    )
                 )
             )
-        )
+        }
         _state.update { currentState ->
             val newStrokes = currentState.userStrokes + listOf(listOf(position))
             currentState.copy(userStrokes = newStrokes)
         }
     }
 
-    private fun handlePointerMove(position: Offset) {
+    private fun handlePointerMove(position: Offset, pressure: Float) {
         if (_state.value.isReinforcementPlaying) return
 
-        val timeReached = (SystemClock.elapsedRealtime() - attemptStartedAt)/1000f
-        recordedStrokes.lastOrNull()?.add(
-            PointWithTime(
-                point = Point(x=position.x, y=position.y),
-                timeReached = timeReached
+        if (_recordingEnabled.value) {
+            val timeReached = (SystemClock.elapsedRealtime() - attemptStartedAt) / 1000f
+            val stroke = recordedStrokes.lastOrNull()
+            // onDragStart has no pressure, first move provides it for the first point
+            if (stroke != null && stroke[0].pressure == null && stroke.size == 1) {
+                stroke[0] = stroke[0].copy(pressure = pressure)
+            }
+            stroke?.add(
+                PointWithTime(
+                    point = Point(x = position.x, y = position.y),
+                    timeReached = timeReached,
+                    pressure = pressure
+                )
             )
-        )
+        }
+
         _state.update { currentState ->
             if (currentState.userStrokes.isEmpty()) return@update currentState
             
@@ -334,6 +347,7 @@ class ChildViewModel  @Inject constructor(
 
     private fun saveStrokesTrajectory(
     ): List<List<PointWithTime>> {
+        if (!_recordingEnabled.value) return emptyList()
         if (canvasSize == IntSize.Zero) return emptyList()
         val timeInterval = 0.1f
 
@@ -366,7 +380,8 @@ class ChildViewModel  @Inject constructor(
                         x = normalized.x,
                         y = normalized.y
                     ),
-                    timeReached = timedPoint.timeReached
+                    timeReached = timedPoint.timeReached,
+                    pressure = timedPoint.pressure
                 )
             }
         }

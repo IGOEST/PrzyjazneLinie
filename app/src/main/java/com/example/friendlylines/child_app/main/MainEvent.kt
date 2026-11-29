@@ -8,7 +8,7 @@ sealed class ChildMainEvent {
     object BackToMainMenu : ChildMainEvent()
     data class OnCanvasSizeChanged(val size: IntSize) : ChildMainEvent()
     data class OnPointerDown(val position: Offset) : ChildMainEvent()
-    data class OnPointerMove(val position: Offset) : ChildMainEvent()
+    data class OnPointerMove(val position: Offset, val pressure: Float) : ChildMainEvent()
     object OnPointerUp : ChildMainEvent()
     object ToggleMenu : ChildMainEvent()
     object RestartPattern : ChildMainEvent()
