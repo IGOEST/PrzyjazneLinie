@@ -282,11 +282,13 @@ class ChildViewModel  @Inject constructor(
         // area assessment
         val areaResult = if (referenceDrawing != null && patternResult != null) {
             val thicknessPx = patternResult.config.patternThicknessDp.value * density
+            val patternWidth = PatternWidth.valueOf(patternResult.config.patternThickness)
             AreaComparison.evaluatePatternDrawing(
                 userStrokes = currentState.userStrokes,
                 patternDrawing = referenceDrawing,
                 canvasSize = canvasSize,
                 accuracyLevel = currentAccuracyLevel,
+                patternWidth = patternWidth,
                 patternThicknessPx = thicknessPx,
                 userThicknessPx = thicknessPx,
                 density = density,
@@ -487,8 +489,6 @@ class ChildViewModel  @Inject constructor(
 
         val seconds = finishAttempt(finishDelaySeconds)
         val success = AssessmentCriteria.isSuccessful(
-            currentAccuracyLevel,
-            scores.shapeMatch,
             scores.insideArea,
             scores.outsideArea)
 

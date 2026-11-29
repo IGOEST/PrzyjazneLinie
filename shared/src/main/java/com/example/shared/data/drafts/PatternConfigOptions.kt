@@ -49,6 +49,14 @@ fun PatternWidth.toDp(): Dp {
     }
 }
 
+fun PatternWidth.toleranceFactor(): Float {
+    return when (this) {
+        PatternWidth.THIN -> 1.0f
+        PatternWidth.MEDIUM -> 0.75f
+        PatternWidth.THICK -> 0.5f
+    }
+}
+
 object PatternConfigOptions {
 
     val patternAndWriting = listOf(

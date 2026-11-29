@@ -1,9 +1,9 @@
 package com.example.shared.data.drafts
 
-enum class AccuracyLevel(val toleranceMarginPx: Float) {
-    EASY(20f),
-    MEDIUM(10f),
-    HARD(5f)
+enum class AccuracyLevel(val toleranceFactor: Float) {
+    EASY(1.3f),
+    MEDIUM(1.0f),
+    HARD(0.7f)
 }
 
 data class LearningStepsLearningDraft(
