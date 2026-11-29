@@ -47,7 +47,7 @@
     <string name="select_pattern_text">Select pattern:</string>
     <string name="selected_pattern_text">Selected:</string>
     <string name="pattern_thickness_text">Pattern thickness</string>
-    <string name="pattern_thickness_info">The thickness of the pattern line should be adjusted to the thickness of the finger.</string>
+    <string name="pattern_thickness_info">The thickness of the pattern line should be adjusted to the thickness of the finger. Thin is meant for pencil.</string>
     <string name="thin_label_text">Thin</string>
     <string name="medium_label_text">Medium</string>
     <string name="thick_label_text">Thick</string>

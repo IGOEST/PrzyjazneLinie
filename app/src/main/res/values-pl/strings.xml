@@ -65,7 +65,7 @@
     <string name="selected_pattern_text">Wybrano:</string>
 
     <string name="pattern_thickness_text">Szerokość wzoru</string>
-    <string name="pattern_thickness_info">Grubość linii wzoru, powinna być dostosowana do grubości palca.</string>
+    <string name="pattern_thickness_info">Grubość linii wzoru, powinna być dostosowana do grubości palca. Cienka jest przeznaczona dla rysika.</string>
     <string name="thin_label_text">Cienki</string>
     <string name="medium_label_text">Średni</string>
     <string name="thick_label_text">Gruby</string>
