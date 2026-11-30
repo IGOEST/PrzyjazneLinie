@@ -3,6 +3,7 @@ package com.example.friendlylines.child_app.ui
 import androidx.compose.ui.unit.Dp
 import com.example.shared.data.drafts.AccuracyLevel
 import com.example.shared.data.drafts.ColorOption
+import com.example.shared.data.models.Point
 import com.example.shared.data.models.PointWithTime
 
 data class PatternConfig(
@@ -47,7 +48,8 @@ data class PatternResult(
     var lastAttemptTime: Double = 0.0,
     var totalTime: Double = 0.0,
     val exampleKey: String? = null,
-    var attemptResults: List<AttemptResult> = emptyList()
+    var attemptResults: List<AttemptResult> = emptyList(),
+    val referenceStrokes: List<List<Point>> = emptyList()
 )
 
 data class AttemptResult(

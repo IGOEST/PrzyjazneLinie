@@ -122,12 +122,14 @@
     <string name="results_choose_pattern">Choose pattern</string>
     <string name="results_starting_point_1">Showing starting</string>
     <string name="results_starting_point_2">point</string>
+    <string name="results_starting_point">Showing starting point</string>
     <string name="results_test_mode">Test mode</string>
     <string name="results_correct_covering">Correct covering</string>
     <string name="results_line_out_of_bounds">Line out of bounds</string>
     <string name="results_correct_shape">Correct shape</string>
     <string name="results_correct_starting_point_1">Correct starting</string>
     <string name="results_correct_starting_point_2">point</string>
+    <string name="results_correct_starting_point">Correct starting point</string>
     <string name="results_random">Random</string>
     <string name="results_of_learning_step">Learning step results</string>
     <string name="results_of_pattern">Pattern results</string>
@@ -213,7 +215,7 @@
     <string name="learning_steps_test_tab_info_message">Configure the test settings for the child — by default the same as learning, but you can change them here.</string>
     <string name="learning_steps_summary_tab_info_message">Review the summary of the configured learning step, give it a name, and save it.</string>
     <string name="learning_trial_settings_header">Trial settings</string>
-    <string name="learning_trial_setting_info_message">Controls how each trial is presented to the child: the number of repetitions for each patters, the number of attempts for each pattern, time limit and random pattern order.</string>
+    <string name="learning_trial_setting_info_message">Controls how each trial is presented to the child: the number of repetitions for each pattern, the number of attempts for each pattern, time limit and random pattern order.</string>
     <string name="learning_learning_settings_info_message">Controls the assistance given during learning: accuracy level and starting point.</string>
     <string name="learning_learning_settings_header">Learning settings</string>
     <string name="learning_steps_pattern_add_screen_info">Select a pattern from the list below to configure its properties that will be used during the game.</string>
@@ -270,6 +272,50 @@
     <string name="back_button_text">BACK</string>
     <string name="results_accuracy_level">Accuracy level</string>
 
+    <string name="csv_pattern_id">patternId</string>
+    <string name="csv_pattern_name">patternName</string>
+    <string name="csv_attempt_number">attemptNumber</string>
+    <string name="csv_attempt_time_seconds">attemptTimeSeconds</string>
+    <string name="csv_is_successful">isSuccessful</string>
+    <string name="csv_stroke_number">strokeNumber</string>
+    <string name="csv_point_number">pointNumber</string>
+    <string name="csv_x">x</string>
+    <string name="csv_y">y</string>
+    <string name="csv_time_reached">timeReached</string>
+    <string name="csv_pressure">pressure</string>
+    <string name="csv_learning_step_name">learningStepName</string>
+    <string name="csv_correct_coverage">correctCoverage</string>
+    <string name="csv_line_out_of_bounds">lineOutOfBounds</string>
+    <string name="csv_shape_match">shapeMatch</string>
+    <string name="csv_accuracy_level">accuracyLevel</string>
+    <string name="csv_show_starting_point">showStartingPoint</string>
+    <string name="csv_test_mode">testMode</string>
+    <string name="csv_time_limit">timeLimit</string>
+    <string name="csv_max_attempts">maxAttempts</string>
+    <string name="csv_random_pattern_order">randomPatternOrder</string>
+    <string name="csv_pattern_thickness">patternThickness</string>
+    <string name="csv_pattern_color">patternColor</string>
+    <string name="csv_drawing_color">drawingColor</string>
+    <string name="csv_background_color">backgroundColor</string>
+    <string name="csv_pattern_variety">patternVariety</string>
+    <string name="csv_color_variety">colorVariety</string>
+    <string name="csv_attempt_correct_coverage">attemptCorrectCoverage</string>
+    <string name="csv_attempt_line_out_of_bounds">attemptLineOutOfBounds</string>
+    <string name="csv_attempt_shape_match">attemptShapeMatch</string>
+    <string name="csv_data_type">dataType</string>
+
+    <string name="pdf_report_title">FRIENDLY LINES - REPORT</string>
+    <string name="pdf_learning_step_section">1. LEARNING STEP (average of all attempts of all patterns)</string>
+    <string name="pdf_pattern_results_section">2. PATTERN RESULTS</string>
+    <string name="pdf_number_of_patterns">Number of patterns</string>
+    <string name="pdf_pattern_title">PATTERN</string>
+    <string name="pdf_pattern_result">Result (average of all repetitions and attempts)</string>
+    <string name="pdf_repetition_title">REPETITION</string>
+    <string name="pdf_last_attempt_time">Last attempt time</string>
+    <string name="pdf_total_time">Total time</string>
+    <string name="pdf_attempt_title">ATTEMPT</string>
+    <string name="pdf_time">Time</string>
+    <string name="pdf_successful">Successful</string>
 
 </resources>
 

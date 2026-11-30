@@ -44,9 +44,7 @@ fun MainMenuScreen(
     activeStep: String = "",
     mode: String = "",
     canPlay: Boolean,
-    onPlayClick: () -> Unit,
-    recordingEnabled: Boolean,
-    onRecordingEnabledChanged: (Boolean) -> Unit
+    onPlayClick: () -> Unit
 ) {
     ChildGameStartBackground {
         BoxWithConstraints(
@@ -99,25 +97,6 @@ fun MainMenuScreen(
                         value = mode,
                         fontScale = fontScale
                     )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 8.dp.scaled()),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        Text(
-                            text = stringResource(R.string.enable_recording),
-                            color = FriendlyLinesColors.PrimaryFriendlyLines.P1000,
-                            style = FriendlyLinesTextStyles.bodyRegular.copy(
-                            fontSize = FriendlyLinesTextStyles.bodyRegular.fontSize * fontScale)
-                        )
-                        Spacer(modifier = Modifier.size(8.dp.scaled()))
-                        TemplateToggleSwitch(
-                            checked = recordingEnabled,
-                            onCheckedChange = onRecordingEnabledChanged
-                        )
-                    }
                 }
                 Spacer(
                     modifier = Modifier

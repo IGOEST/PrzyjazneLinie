@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Image
@@ -35,6 +37,7 @@ import com.example.friendlylines.therapist_app.backgrounds.HomeBackground
 import com.example.friendlylines.therapist_app.ui.components.InfoIconButton
 import com.example.friendlylines.therapist_app.ui.components.TemplateButton
 import com.example.friendlylines.therapist_app.navigation.TemplateTopAppBar
+import com.example.friendlylines.therapist_app.ui.components.TemplateToggleSwitch
 
 @Composable
 fun HomeScreen(
@@ -43,6 +46,8 @@ fun HomeScreen(
     onGalleryClick: () -> Unit,
     onBackClick: () -> Unit,
     onHomeClick: () -> Unit,
+    recordingEnabled: Boolean,
+    onRecordingEnabledChanged: (Boolean) -> Unit
 ) {
     val activeLearningStep by viewModel.activeLearningStep.collectAsStateWithLifecycle()
 
@@ -79,6 +84,25 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp.scaled()),
                 ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp.scaled()),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        Text(
+                            text = stringResource(R.string.enable_recording),
+                            color = FriendlyLinesColors.PrimaryFriendlyLines.P1000,
+                            style = FriendlyLinesTextStyles.bodyRegular.copy(
+                                fontSize = FriendlyLinesTextStyles.bodyRegular.fontSize)
+                        )
+                        Spacer(modifier = Modifier.size(8.dp.scaled()))
+                        TemplateToggleSwitch(
+                            checked = recordingEnabled,
+                            onCheckedChange = onRecordingEnabledChanged
+                        )
+                    }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth(0.5f)
