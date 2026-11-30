@@ -48,6 +48,7 @@ import com.example.friendlylines.therapist_app.ui.materials.create_new.componene
 import com.example.friendlylines.therapist_app.ui.materials.create_new.componenets.createTriangle
 import com.example.friendlylines.therapist_app.ui.materials.create_new.componenets.getStartingPoint
 import com.example.friendlylines.therapist_app.ui.materials.create_new.componenets.getTriangleType
+import kotlin.math.roundToInt
 
 @HiltViewModel
 class ChildViewModel  @Inject constructor(
@@ -318,12 +319,6 @@ class ChildViewModel  @Inject constructor(
             )
         } else false
 
-        _state.update {
-            it.copy(shapeAssessmentResult = shapeResult)
-        }
-
-        // update pattern results
-        updateLearningStepResults()
         return AttemptScores(
             shapeMatch = shapeResult?.let { (it.score * 100).toInt() } ?: 0,
             insideArea = areaResult?.patternCoveragePercent?.toInt() ?: 0,
@@ -336,15 +331,15 @@ class ChildViewModel  @Inject constructor(
 
     private fun updateLearningStepResults() {
         val currentState = _state.value
-        val results = currentState.patternResults
         val stepResult = currentState.learningStepResult ?: return
 
-        if (results.isEmpty()) return
+        val attempts = currentState.patternResults.flatMap { it.attemptResults }
+        if (attempts.isEmpty()) return
 
         val updatedStepResult = stepResult.copy(
-            correctCoverage = results.map {it.insideArea}.average().toInt(),
-            lineOutOfBounds = results.map {it.outsideArea}.average().toInt(),
-            shapeMatch = results.map {it.shapeMatch}.average().toInt(),
+            correctCoverage = attempts.map { it.insideArea }.average().roundToInt(),
+            lineOutOfBounds = attempts.map { it.outsideArea }.average().roundToInt(),
+            shapeMatch = attempts.map { it.shapeMatch }.average().roundToInt()
         )
 
         _state.update { it.copy(learningStepResult = updatedStepResult) }
@@ -474,7 +469,7 @@ class ChildViewModel  @Inject constructor(
 
     private fun restartAttempt() {
         currentAttemptNumber++
-        _state.update { it.copy(userStrokes = emptyList(), shapeAssessmentResult = null) }
+        _state.update { it.copy(userStrokes = emptyList()) }
         startTimeLimitTimer(_state.value.learningStepResult?.timeLimit ?: 0)
     }
 
@@ -507,12 +502,6 @@ class ChildViewModel  @Inject constructor(
             shapeIsValid = scores.shapeIsValid,
             correctStartingPoint = scores.correctStartingPoint
         )
-
-        patternResult.attempts = patternResult.attemptResults.size
-        patternResult.shapeMatch = scores.shapeMatch
-        patternResult.insideArea = scores.insideArea
-        patternResult.outsideArea = scores.outsideArea
-        patternResult.correctStartingPoint = scores.correctStartingPoint
 
         updateLearningStepResults()
         return success
@@ -580,7 +569,6 @@ class ChildViewModel  @Inject constructor(
         _state.update {
             it.copy(
                 userStrokes = emptyList(),
-                shapeAssessmentResult = null,
                 isMenuOpen = false
             )
         }
@@ -614,7 +602,6 @@ class ChildViewModel  @Inject constructor(
                     currentPattern = nextIndex,
                     userStrokes = emptyList(),
                     currentPatternDrawing = null,
-                    shapeAssessmentResult = null,
                     isReinforcementPlaying = false
                 )
                 loadPatternDrawing(nextIndex, newState)
@@ -622,13 +609,6 @@ class ChildViewModel  @Inject constructor(
             }
         } else {
             val results = currentState.patternResults
-            if (results.isNotEmpty()) {
-                val avgShape = results.map { it.shapeMatch }.average().toInt()
-
-                currentState.learningStepResult?.apply {
-                    shapeMatch = avgShape
-                }
-            }
             if (_recordingEnabled.value) {
                 val csvContent = ReportBuilder.buildTrajectoryCsv(results)
 
@@ -668,7 +648,12 @@ class ChildViewModel  @Inject constructor(
                         screenState = nextScreen,
                         currentPattern = 0,
                         userStrokes = emptyList(),
-                        patternResults = prepared
+                        patternResults = prepared,
+                        learningStepResult = state.learningStepResult?.copy(
+                            correctCoverage = 0,
+                            lineOutOfBounds = 0,
+                            shapeMatch = 0
+                        )
                     )
                     loadPatternDrawing(0, resetState)
                     return resetState
@@ -801,10 +786,10 @@ class ChildViewModel  @Inject constructor(
                             patternResults.add(
                                 PatternResult(
                                     patternId = p.patternId,
+                                    configId = p.id,
                                     patternName = patternEntity.name,
                                     originalName = patternEntity.name,
                                     config = config,
-                                    attempts = 1,
                                     exampleKey = patternEntity.exampleKey
                                 )
                             )
@@ -844,15 +829,10 @@ class ChildViewModel  @Inject constructor(
             val number = (countsByPatternId[p.patternId] ?: 0) + 1
             countsByPatternId[p.patternId] = number
 
-            p.displayNumber = number
             p.patternName = "${p.originalName} $number"
             p.totalTime = 0.0
             p.lastAttemptTime = 0.0
             p.attemptResults = emptyList()
-            p.attempts = 1
-            p.shapeMatch = 0
-            p.insideArea = 0
-            p.outsideArea = 0
         }
 
         return prepared

@@ -128,8 +128,7 @@
     <string name="results_correct_shape">Correct shape</string>
     <string name="results_correct_starting_point_1">Correct starting</string>
     <string name="results_correct_starting_point_2">point</string>
-    <string name="results_yes">YES</string>
-    <string name="results_no">NO</string>
+    <string name="results_random">Random</string>
     <string name="results_of_learning_step">Learning step results</string>
     <string name="results_of_pattern">Pattern results</string>
     <string name="num_of_repetitions_info">The number of times the pattern will appear while going through the given learning level.</string>
