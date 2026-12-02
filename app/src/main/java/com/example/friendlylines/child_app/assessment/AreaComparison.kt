@@ -12,6 +12,8 @@ import com.example.friendlylines.therapist_app.ui.materials.create_new.componene
 import com.example.shared.data.drafts.AccuracyLevel
 import com.example.shared.data.models.PatternDrawing
 import kotlin.math.max
+import com.example.shared.data.drafts.PatternWidth
+import com.example.shared.data.drafts.toleranceFactor
 
 /**
  * Result of drawing and pattern area comparison.
@@ -38,6 +40,7 @@ object AreaComparison {
         patternDrawing: PatternDrawing,
         canvasSize: IntSize,
         accuracyLevel: AccuracyLevel,
+        patternWidth: PatternWidth,
         patternThicknessPx: Float = 20f,
         userThicknessPx: Float = 20f,
         density: Float = 1f,
@@ -57,17 +60,20 @@ object AreaComparison {
             patternStrokes = patternStrokes,
             canvasSize = canvasSize,
             accuracyLevel = accuracyLevel,
+            patternWidth = patternWidth,
             patternThicknessPx = patternThicknessPx,
             userThicknessPx = userThicknessPx
         )
     }
 
-    // accuracyLevel represents the distance that is still counted as "inside" the pattern.
+    // compares user stroke to drawing stroke, with margin based on accuracy level
+    // tolerance (margin) = line thickness * width factor (1, 3/4, 1/2) * difficulty factor (1.3, 1, 0.7)
     fun evaluateStrokes(
         userStrokes: List<List<Offset>>,
         patternStrokes: List<List<Offset>>,
         canvasSize: IntSize,
         accuracyLevel: AccuracyLevel = AccuracyLevel.MEDIUM,
+        patternWidth: PatternWidth = PatternWidth.MEDIUM,
         patternThicknessPx: Float = 20f,
         userThicknessPx: Float = 20f,
         maxEvaluationDimension: Int = 500
@@ -85,7 +91,8 @@ object AreaComparison {
         val patternThickness = (patternThicknessPx * scale).coerceAtLeast(1f)
         val userThickness = (userThicknessPx * scale).coerceAtLeast(1f)
 
-        val tolerance = (accuracyLevel.toleranceMarginPx * scale).coerceAtLeast(0f)
+        val toleranceFactor = patternWidth.toleranceFactor() * accuracyLevel.toleranceFactor
+        val tolerance = (patternThicknessPx * toleranceFactor * scale).coerceAtLeast(0f)
 
         val patternMask = renderMask(patternStrokes, scale, evalWidth, evalHeight, patternThickness)
         val patternTolMask = if (tolerance > 0f)

@@ -40,18 +40,13 @@ data class LearningStepResult(
 
 data class PatternResult(
     val patternId: Long,
+    val configId: Long = 0L,    // shared by repetitions
     var patternName: String,
     var originalName: String,
     var config: PatternConfig,
-    var shapeMatch: Int = 0,
-    var correctStartingPoint: Boolean = true,
     var lastAttemptTime: Double = 0.0,
     var totalTime: Double = 0.0,
-    var attempts: Int,
     val exampleKey: String? = null,
-    var displayNumber: Int = 1,
-    var insideArea: Int = 0,
-    var outsideArea: Int = 0,
     var attemptResults: List<AttemptResult> = emptyList()
 )
 

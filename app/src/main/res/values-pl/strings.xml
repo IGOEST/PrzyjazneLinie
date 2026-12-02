@@ -65,7 +65,7 @@
     <string name="selected_pattern_text">Wybrano:</string>
 
     <string name="pattern_thickness_text">Szerokość wzoru</string>
-    <string name="pattern_thickness_info">Grubość linii wzoru, powinna być dostosowana do grubości palca.</string>
+    <string name="pattern_thickness_info">Grubość linii wzoru, powinna być dostosowana do grubości palca. Cienka jest przeznaczona dla rysika.</string>
     <string name="thin_label_text">Cienki</string>
     <string name="medium_label_text">Średni</string>
     <string name="thick_label_text">Gruby</string>
@@ -141,8 +141,7 @@
     <string name="results_correct_shape">Zgodność kształtu</string>
     <string name="results_correct_starting_point_1">Prawidłowy punkt</string>
     <string name="results_correct_starting_point_2">startowy</string>
-    <string name="results_yes">TAK</string>
-    <string name="results_no">NIE</string>
+    <string name="results_random">Losowy</string>
     <string name="results_of_learning_step">Wyniki kroku uczenia</string>
     <string name="results_of_pattern">Wyniki wzoru</string>
 

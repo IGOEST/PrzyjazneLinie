@@ -66,6 +66,7 @@ import com.composables.core.ScrollArea
 import com.composables.core.Thumb
 import com.composables.core.VerticalScrollbar
 import com.composables.core.rememberScrollAreaState
+import com.example.friendlylines.child_app.assessment.summarizePatterns
 import com.example.friendlylines.child_app.reinforcements.ConfettiOverlay
 import com.example.friendlylines.child_app.reinforcements.ReinforcementEvent
 import com.example.friendlylines.child_app.reports.CsvExporter
@@ -80,8 +81,9 @@ fun ResultsScreen(
     learningStepResult: LearningStepResult,
     patterns: List<PatternResult>
 ) {
-    var selectedPattern by remember(patterns) { mutableStateOf(patterns.first()) }
-    val config = selectedPattern.config
+    val summaries = summarizePatterns(patterns)
+    var selectedId by remember(patterns) { mutableStateOf(summaries.first().configId) }
+    val selected = summaries.first { it.configId == selectedId }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -217,20 +219,19 @@ fun ResultsScreen(
                                 style = FriendlyLinesTextStyles.bodyMedium
                             )
                             TemplateDropdown(
-                                value = selectedPattern,
-                                options = patterns,
+                                value = selected,
+                                options = summaries,
                                 onOptionSelected = { picked ->
-                                    selectedPattern = picked ?: patterns.first()
+                                    selectedId = (picked ?: summaries.first()).configId
                                 },
                                 label = "",
                                 dropdownWidth = 350.dp.scaled(),
-                                optionLabel = { pattern ->
-                                    pattern?.let {
+                                optionLabel = { summary ->
+                                    summary?.let {
                                         val name = it.exampleKey?.let { key ->
                                             ExamplePatternNames.examplePatternNameFor(key)
-                                        } ?: it.originalName
-
-                                        "$name ${it.displayNumber}"
+                                        } ?: it.name
+                                        "${summaries.indexOf(it) + 1}. $name"
                                     } ?: ""
                                 }
                             )
@@ -253,19 +254,19 @@ fun ResultsScreen(
                                     item {
                                         ResultInfoRow(
                                             label = stringResource(id = R.string.results_correct_covering) + ": ",
-                                            value = "${selectedPattern.insideArea}%"
+                                            value = "${selected.insideArea}%"
                                         )
                                     }
                                     item {
                                         ResultInfoRow(
                                             label = stringResource(id = R.string.results_line_out_of_bounds) + ": ",
-                                            value = "${selectedPattern.outsideArea}%"
+                                            value = "${selected.outsideArea}%"
                                         )
                                     }
                                     item {
                                         ResultInfoRow(
                                             label = stringResource(id = R.string.results_correct_shape) + ": ",
-                                            value = "${selectedPattern.shapeMatch}%"
+                                            value = "${selected.shapeMatch}%"
                                         )
                                     }
                                     item {
@@ -273,39 +274,39 @@ fun ResultsScreen(
                                             label = stringResource(id = R.string.results_correct_starting_point_1) + " " + stringResource(
                                                 id = R.string.results_correct_starting_point_2
                                             ) + ": ",
-                                            value = if (selectedPattern.correctStartingPoint)
-                                                stringResource(id = R.string.results_yes)
-                                            else
-                                                stringResource(id = R.string.results_no)
+                                            value = "${selected.correctStartingPointPercent}%"
                                         )
                                     }
                                     item {
                                         ResultInfoRow(
                                             label = stringResource(id = R.string.pattern_thickness_text) + ": ",
-                                            value = when (config.patternThickness) {
+                                            value = when (selected.thickness) {
                                                 "THIN" -> stringResource(R.string.thin_label_text)
                                                 "MEDIUM" -> stringResource(R.string.medium_label_text)
                                                 "THICK" -> stringResource(R.string.thick_label_text)
-                                                else -> config.patternThickness
+                                                else -> selected.thickness
                                             }
                                         )
                                     }
                                     item {
                                         ResultInfoRow(
                                             label = stringResource(id = R.string.pattern_color_text) + ": ",
-                                            value = PatternConfigColors.nameFor(config.patternColor.key)
+                                            value = selected.patternColor?.let { PatternConfigColors.nameFor(it.key) }
+                                                ?: stringResource(R.string.results_random)
                                         )
                                     }
                                     item {
                                         ResultInfoRow(
                                             label = stringResource(id = R.string.drawing_color_text) + ": ",
-                                            value = PatternConfigColors.nameFor(config.traceColor.key)
+                                            value = selected.traceColor?.let { PatternConfigColors.nameFor(it.key) }
+                                                ?: stringResource(R.string.results_random)
                                         )
                                     }
                                     item {
                                         ResultInfoRow(
                                             label = stringResource(id = R.string.background_color_text) + ": ",
-                                            value = PatternConfigColors.nameFor(config.backgroundColor.key)
+                                            value = selected.backgroundColor?.let { PatternConfigColors.nameFor(it.key) }
+                                                ?: stringResource(R.string.results_random)
                                         )
                                     }
                                 }

@@ -48,8 +48,7 @@ import com.example.friendlylines.therapist_app.ui.materials.create_new.componene
 import com.example.friendlylines.therapist_app.ui.materials.create_new.componenets.createTriangle
 import com.example.friendlylines.therapist_app.ui.materials.create_new.componenets.getStartingPoint
 import com.example.friendlylines.therapist_app.ui.materials.create_new.componenets.getTriangleType
-import com.example.friendlylines.therapist_app.ui.materials.geometry.calculateNormalizedBounds
-import com.example.shared.data.models.PatternDrawing
+import kotlin.math.roundToInt
 
 @HiltViewModel
 class ChildViewModel  @Inject constructor(
@@ -128,7 +127,7 @@ class ChildViewModel  @Inject constructor(
     fun onEvent(event: ChildMainEvent) {
         when (event) {
             is ChildMainEvent.OnPointerDown -> handlePointerDown(event.position)
-            is ChildMainEvent.OnPointerMove -> handlePointerMove(event.position)
+            is ChildMainEvent.OnPointerMove -> handlePointerMove(event.position, event.pressure)
             is ChildMainEvent.OnPointerUp -> handlePointerUp()
             is ChildMainEvent.OnCanvasSizeChanged -> {canvasSize = event.size}
             is ChildMainEvent.ToggleMenu -> handleToggleMenu()
@@ -143,23 +142,27 @@ class ChildViewModel  @Inject constructor(
     /**
      * DRAWING INPUT HANDLING
      */
+    private var strokeAccepted = false
+
     private fun handlePointerDown(position: Offset) {
         if (_state.value.isReinforcementPlaying) return
 //        if(!isValidStartingPosition(position)) return
         val acceptedPosition = getAcceptedStartingPosition(position) ?: return
+        strokeAccepted = false
         stopTimeLimitCountdown()
         finishTimerJob?.cancel()
 
-        val timeReached = (SystemClock.elapsedRealtime() - attemptStartedAt)/1000f
-
-        recordedStrokes.add(
-            mutableListOf(
-                PointWithTime(
-                    point = Point(x=acceptedPosition.x, y=acceptedPosition.y),
-                    timeReached = timeReached
+        if (_recordingEnabled.value) {
+            val timeReached = (SystemClock.elapsedRealtime() - attemptStartedAt) / 1000f
+            recordedStrokes.add(
+                mutableListOf(
+                    PointWithTime(
+                        point = Point(x = acceptedPosition.x, y = acceptedPosition.y),
+                        timeReached = timeReached
+                    )
                 )
             )
-        )
+        }
 
         _state.update { currentState ->
             val newStrokes = currentState.userStrokes + listOf(listOf(acceptedPosition))
@@ -167,16 +170,25 @@ class ChildViewModel  @Inject constructor(
         }
     }
 
-    private fun handlePointerMove(position: Offset) {
-        if (_state.value.isReinforcementPlaying) return
+    private fun handlePointerMove(position: Offset, pressure: Float) {
+        if (_state.value.isReinforcementPlaying || !strokeAccepted) return
 
-        val timeReached = (SystemClock.elapsedRealtime() - attemptStartedAt)/1000f
-        recordedStrokes.lastOrNull()?.add(
-            PointWithTime(
-                point = Point(x=position.x, y=position.y),
-                timeReached = timeReached
+        if (_recordingEnabled.value) {
+            val timeReached = (SystemClock.elapsedRealtime() - attemptStartedAt) / 1000f
+            val stroke = recordedStrokes.lastOrNull()
+            // onDragStart has no pressure, first move provides it for the first point
+            if (stroke != null && stroke[0].pressure == null && stroke.size == 1) {
+                stroke[0] = stroke[0].copy(pressure = pressure)
+            }
+            stroke?.add(
+                PointWithTime(
+                    point = Point(x = position.x, y = position.y),
+                    timeReached = timeReached,
+                    pressure = pressure
+                )
             )
-        )
+        }
+
         _state.update { currentState ->
             if (currentState.userStrokes.isEmpty()) return@update currentState
             
@@ -189,7 +201,7 @@ class ChildViewModel  @Inject constructor(
     }
 
     private fun handlePointerUp() {
-        if (_state.value.isReinforcementPlaying) return
+        if (_state.value.isReinforcementPlaying || !strokeAccepted) return
 
         val state = _state.value
         val patternStrokes = state.currentPatternDrawing?.strokes?.size ?: 1
@@ -281,11 +293,13 @@ class ChildViewModel  @Inject constructor(
         // area assessment
         val areaResult = if (referenceDrawing != null && patternResult != null) {
             val thicknessPx = patternResult.config.patternThicknessDp.value * density
+            val patternWidth = PatternWidth.valueOf(patternResult.config.patternThickness)
             AreaComparison.evaluatePatternDrawing(
                 userStrokes = currentState.userStrokes,
                 patternDrawing = referenceDrawing,
                 canvasSize = canvasSize,
                 accuracyLevel = currentAccuracyLevel,
+                patternWidth = patternWidth,
                 patternThicknessPx = thicknessPx,
                 userThicknessPx = thicknessPx,
                 density = density,
@@ -326,12 +340,6 @@ class ChildViewModel  @Inject constructor(
 
         } else false
 
-        _state.update {
-            it.copy(shapeAssessmentResult = shapeResult)
-        }
-
-        // update pattern results
-        updateLearningStepResults()
         return AttemptScores(
             shapeMatch = shapeResult?.let { (it.score * 100).toInt() } ?: 0,
             insideArea = areaResult?.patternCoveragePercent?.toInt() ?: 0,
@@ -344,15 +352,15 @@ class ChildViewModel  @Inject constructor(
 
     private fun updateLearningStepResults() {
         val currentState = _state.value
-        val results = currentState.patternResults
         val stepResult = currentState.learningStepResult ?: return
 
-        if (results.isEmpty()) return
+        val attempts = currentState.patternResults.flatMap { it.attemptResults }
+        if (attempts.isEmpty()) return
 
         val updatedStepResult = stepResult.copy(
-            correctCoverage = results.map {it.insideArea}.average().toInt(),
-            lineOutOfBounds = results.map {it.outsideArea}.average().toInt(),
-            shapeMatch = results.map {it.shapeMatch}.average().toInt(),
+            correctCoverage = attempts.map { it.insideArea }.average().roundToInt(),
+            lineOutOfBounds = attempts.map { it.outsideArea }.average().roundToInt(),
+            shapeMatch = attempts.map { it.shapeMatch }.average().roundToInt()
         )
 
         _state.update { it.copy(learningStepResult = updatedStepResult) }
@@ -360,6 +368,7 @@ class ChildViewModel  @Inject constructor(
 
     private fun saveStrokesTrajectory(
     ): List<List<PointWithTime>> {
+        if (!_recordingEnabled.value) return emptyList()
         if (canvasSize == IntSize.Zero) return emptyList()
         val timeInterval = 0.1f
 
@@ -392,7 +401,8 @@ class ChildViewModel  @Inject constructor(
                         x = normalized.x,
                         y = normalized.y
                     ),
-                    timeReached = timedPoint.timeReached
+                    timeReached = timedPoint.timeReached,
+                    pressure = timedPoint.pressure
                 )
             }
         }
@@ -480,7 +490,7 @@ class ChildViewModel  @Inject constructor(
 
     private fun restartAttempt() {
         currentAttemptNumber++
-        _state.update { it.copy(userStrokes = emptyList(), shapeAssessmentResult = null) }
+        _state.update { it.copy(userStrokes = emptyList()) }
         startTimeLimitTimer(_state.value.learningStepResult?.timeLimit ?: 0)
     }
 
@@ -498,8 +508,6 @@ class ChildViewModel  @Inject constructor(
 
         val seconds = finishAttempt(finishDelaySeconds)
         val success = AssessmentCriteria.isSuccessful(
-            currentAccuracyLevel,
-            scores.shapeMatch,
             scores.insideArea,
             scores.outsideArea)
 
@@ -515,12 +523,6 @@ class ChildViewModel  @Inject constructor(
             shapeIsValid = scores.shapeIsValid,
             correctStartingPoint = scores.correctStartingPoint
         )
-
-        patternResult.attempts = patternResult.attemptResults.size
-        patternResult.shapeMatch = scores.shapeMatch
-        patternResult.insideArea = scores.insideArea
-        patternResult.outsideArea = scores.outsideArea
-        patternResult.correctStartingPoint = scores.correctStartingPoint
 
         updateLearningStepResults()
         return success
@@ -588,7 +590,6 @@ class ChildViewModel  @Inject constructor(
         _state.update {
             it.copy(
                 userStrokes = emptyList(),
-                shapeAssessmentResult = null,
                 isMenuOpen = false
             )
         }
@@ -622,7 +623,6 @@ class ChildViewModel  @Inject constructor(
                     currentPattern = nextIndex,
                     userStrokes = emptyList(),
                     currentPatternDrawing = null,
-                    shapeAssessmentResult = null,
                     isReinforcementPlaying = false
                 )
                 loadPatternDrawing(nextIndex, newState)
@@ -630,13 +630,6 @@ class ChildViewModel  @Inject constructor(
             }
         } else {
             val results = currentState.patternResults
-            if (results.isNotEmpty()) {
-                val avgShape = results.map { it.shapeMatch }.average().toInt()
-
-                currentState.learningStepResult?.apply {
-                    shapeMatch = avgShape
-                }
-            }
             if (_recordingEnabled.value) {
                 val csvContent = ReportBuilder.buildTrajectoryCsv(results)
 
@@ -676,7 +669,12 @@ class ChildViewModel  @Inject constructor(
                         screenState = nextScreen,
                         currentPattern = 0,
                         userStrokes = emptyList(),
-                        patternResults = prepared
+                        patternResults = prepared,
+                        learningStepResult = state.learningStepResult?.copy(
+                            correctCoverage = 0,
+                            lineOutOfBounds = 0,
+                            shapeMatch = 0
+                        )
                     )
                     loadPatternDrawing(0, resetState)
                     return resetState
@@ -809,10 +807,10 @@ class ChildViewModel  @Inject constructor(
                             patternResults.add(
                                 PatternResult(
                                     patternId = p.patternId,
+                                    configId = p.id,
                                     patternName = patternEntity.name,
                                     originalName = patternEntity.name,
                                     config = config,
-                                    attempts = 1,
                                     exampleKey = patternEntity.exampleKey
                                 )
                             )
@@ -852,15 +850,10 @@ class ChildViewModel  @Inject constructor(
             val number = (countsByPatternId[p.patternId] ?: 0) + 1
             countsByPatternId[p.patternId] = number
 
-            p.displayNumber = number
             p.patternName = "${p.originalName} $number"
             p.totalTime = 0.0
             p.lastAttemptTime = 0.0
             p.attemptResults = emptyList()
-            p.attempts = 1
-            p.shapeMatch = 0
-            p.insideArea = 0
-            p.outsideArea = 0
         }
 
         return prepared

@@ -140,7 +140,7 @@ fun GameDrawingScreen(
                                 viewModel.onEvent(ChildMainEvent.OnPointerDown(offset))
                             },
                             onDrag = { change, _ ->
-                                viewModel.onEvent(ChildMainEvent.OnPointerMove(change.position))
+                                viewModel.onEvent(ChildMainEvent.OnPointerMove(change.position, change.pressure))
                             },
                             onDragEnd = {
                                 viewModel.onEvent(ChildMainEvent.OnPointerUp)

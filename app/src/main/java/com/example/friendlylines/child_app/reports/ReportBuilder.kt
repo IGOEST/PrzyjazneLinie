@@ -1,6 +1,7 @@
 
 package com.example.friendlylines.child_app.reports
 
+import com.example.friendlylines.child_app.assessment.summarizePatterns
 import com.example.friendlylines.child_app.ui.LearningStepResult
 import com.example.friendlylines.child_app.ui.PatternResult
 import java.util.Locale
@@ -45,13 +46,14 @@ object ReportBuilder {
         appendLine("Coordinates in the trajectory CSV are normalized to the 0-1 range")
         appendLine("Each stroke represents a separate finger movement")
 
-        section("1. LEARNING STEP")
+        section("1. LEARNING STEP (average of all attempts of all patterns)")
 
         field("Name", learningStepResult.name)
         field("Correct coverage", "${learningStepResult.correctCoverage}%")
         field("Line out of bounds", "${learningStepResult.lineOutOfBounds}%")
         field("Shape match", "${learningStepResult.shapeMatch}%")
         field("Show starting point", learningStepResult.showStartingPoint)
+        field("Accuracy level", learningStepResult.accuracyLevel)
         field("Test mode", learningStepResult.testMode)
         field("Time limit", "${learningStepResult.timeLimit} s")
         field("Attempts", learningStepResult.attempts)
@@ -59,48 +61,54 @@ object ReportBuilder {
 
         section("2. PATTERN RESULTS")
 
+        val summaries = summarizePatterns(patterns)
         field("Number of patterns", patterns.size)
 
-        patterns.forEachIndexed { index, pattern ->
+        summaries.forEachIndexed { index, summary ->
 
-            section("PATTERN ${index + 1}: ${pattern.patternName}")
+            section("PATTERN ${index + 1}: ${summary.name}")
 
-            appendLine("Configuration")
-            field("Pattern color", pattern.config.patternColor.key)
-            field("Trace color", pattern.config.traceColor.key)
-            field("Background color", pattern.config.backgroundColor.key)
-            field("Thickness", pattern.config.patternThickness)
-            field("Thickness dp", pattern.config.patternThicknessDp.value)
-            field("Pattern variety", pattern.config.patternVariety)
-            field("Order", pattern.config.order)
+            appendLine("Result (average of all repetitions and attempts)")
+            field("Repetitions", summary.repetitions)
+            field("Attempts", summary.attemptCount)
+            field("Correct coverage", "${summary.insideArea}%")
+            field("Line out of bounds", "${summary.outsideArea}%")
+            field("Shape match", "${summary.shapeMatch}%")
+            field("Correct starting point", "${summary.correctStartingPointPercent}%")
+            field("Thickness", summary.thickness)
+            field("Pattern color", summary.patternColor?.key ?: "random")
+            field("Trace color", summary.traceColor?.key ?: "random")
+            field("Background color", summary.backgroundColor?.key ?: "random")
 
-            appendLine()
-            appendLine("Results")
+            val repetitions = patterns.filter { it.configId == summary.configId }
 
-            field("Shape match", "${pattern.shapeMatch}%")
-            field("Inside area", "${pattern.insideArea}%")
-            field("Outside area", "${pattern.outsideArea}%")
-            field("Correct starting point", pattern.correctStartingPoint)
-            field("Attempts", pattern.attempts)
-            field("Last attempt time", "${decimal(pattern.lastAttemptTime)} s")
-            field("Total time", "${decimal(pattern.totalTime)} s")
-
-            appendLine()
-            appendLine("Individual attempts")
-
-            pattern.attemptResults.forEach { attempt ->
+            repetitions.forEachIndexed { repetitionIndex, repetition ->
 
                 appendLine()
-                appendLine("ATTEMPT ${attempt.attemptNumber}")
+                appendLine("REPETITION ${repetitionIndex + 1}")
                 appendLine()
 
-                field("Shape match", "${attempt.shapeMatch}%")
-                field("Inside area", "${attempt.insideArea}%")
-                field("Outside area", "${attempt.outsideArea}%")
-                field("Time", "${decimal(attempt.timeSeconds)} s")
-                field("Successful", attempt.isSuccessful)
-                field("Shape distance", decimal(attempt.shapeDistance))
-                field("Shape is valid", attempt.shapeIsValid)
+                field("Pattern color", repetition.config.patternColor.key)
+                field("Trace color", repetition.config.traceColor.key)
+                field("Background color", repetition.config.backgroundColor.key)
+                field("Pattern variety", repetition.config.patternVariety)
+                field("Color variety", repetition.config.colorVariety)
+                field("Attempts", repetition.attemptResults.size)
+                field("Last attempt time", "${decimal(repetition.lastAttemptTime)} s")
+                field("Total time", "${decimal(repetition.totalTime)} s")
+
+                repetition.attemptResults.forEach { attempt ->
+
+                    appendLine()
+                    appendLine("ATTEMPT ${attempt.attemptNumber}")
+
+                    field("Correct coverage", "${attempt.insideArea}%")
+                    field("Line out of bounds", "${attempt.outsideArea}%")
+                    field("Shape match", "${attempt.shapeMatch}%")
+                    field("Correct starting point", attempt.correctStartingPoint)
+                    field("Time", "${decimal(attempt.timeSeconds)} s")
+                    field("Successful", attempt.isSuccessful)
+                }
             }
         }
     }
@@ -129,7 +137,8 @@ object ReportBuilder {
                 "pointNumber",
                 "x",
                 "y",
-                "timeReached"
+                "timeReached",
+                "pressure"
             ).joinToString(",")
         )
 
@@ -151,7 +160,8 @@ object ReportBuilder {
                                 csv(pointIndex + 1),
                                 csv(decimal(timedPoint.point.x)),
                                 csv(decimal(timedPoint.point.y)),
-                                csv(decimal(timedPoint.timeReached))
+                                csv(decimal(timedPoint.timeReached)),
+                                csv(decimal(timedPoint.pressure))
                             ).joinToString(",")
                         )
                     }
