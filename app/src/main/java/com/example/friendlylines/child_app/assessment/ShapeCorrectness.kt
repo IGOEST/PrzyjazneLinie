@@ -1,5 +1,6 @@
 package com.example.friendlylines.child_app.assessment
 
+import android.util.Log
 import com.example.shared.data.models.Point
 import kotlin.math.abs
 import kotlin.math.acos
@@ -535,17 +536,12 @@ class ShapeCorrectness (
 object StartingPointCheck {
     fun isCorrect(
         userStrokes: List<List<Offset>>,
-        patternStrokes: List<List<Offset>>,
-        tolerancePx: Float = 10f,
-        patternKey: String? = null
+        expectedStartingPoint: Offset,
+        tolerancePx: Float = 10f
     ): Boolean {
         val userStart = userStrokes.firstOrNull()?.firstOrNull() ?: return false
-//        val patternStart = patternStrokes.firstOrNull()?.firstOrNull() ?: return true
-        val patternDrawing = PatternDrawing(
-            strokes = patternStrokes.map { stroke -> stroke.map { Point(it.x, it.y) } }
-        )
-        val patternPoint = patternDrawing.getStartingPoint(patternKey) ?: return true
-        val patternStart = Offset(patternPoint.x, patternPoint.y)
-        return (userStart - patternStart).getDistance() <= tolerancePx
+        val distance = (userStart - expectedStartingPoint).getDistance()
+
+        return distance <= tolerancePx
     }
 }

@@ -121,17 +121,17 @@ fun PatternPreview(
                         y = (firstPoint.y - bounds.minY) * scale + offset.y
                     )
 
-                    val startRadius = (strokeWidth * 1.1f).toPx()
+                    val startRadius = strokeWidth.toPx()
 
                     drawCircle(
                         color = FriendlyLinesColors.Neutral.N400,
-                        radius = startRadius * 0.8f,
+                        radius = startRadius,
                         center = startPosition
                     )
 
                     drawCircle(
                         color = FriendlyLinesColors.Neutral.N100,
-                        radius = startRadius * 0.6f,
+                        radius = startRadius * 0.8f,
                         center = startPosition
                     )
                 }

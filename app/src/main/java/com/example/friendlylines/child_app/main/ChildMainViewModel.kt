@@ -48,6 +48,8 @@ import com.example.friendlylines.therapist_app.ui.materials.create_new.componene
 import com.example.friendlylines.therapist_app.ui.materials.create_new.componenets.createTriangle
 import com.example.friendlylines.therapist_app.ui.materials.create_new.componenets.getStartingPoint
 import com.example.friendlylines.therapist_app.ui.materials.create_new.componenets.getTriangleType
+import com.example.friendlylines.therapist_app.ui.materials.geometry.calculateNormalizedBounds
+import com.example.shared.data.models.PatternDrawing
 
 @HiltViewModel
 class ChildViewModel  @Inject constructor(
@@ -143,21 +145,24 @@ class ChildViewModel  @Inject constructor(
      */
     private fun handlePointerDown(position: Offset) {
         if (_state.value.isReinforcementPlaying) return
-        if(!isValidStartingPosition(position)) return
+//        if(!isValidStartingPosition(position)) return
+        val acceptedPosition = getAcceptedStartingPosition(position) ?: return
         stopTimeLimitCountdown()
         finishTimerJob?.cancel()
 
         val timeReached = (SystemClock.elapsedRealtime() - attemptStartedAt)/1000f
+
         recordedStrokes.add(
             mutableListOf(
                 PointWithTime(
-                    point = Point(x=position.x, y=position.y),
+                    point = Point(x=acceptedPosition.x, y=acceptedPosition.y),
                     timeReached = timeReached
                 )
             )
         )
+
         _state.update { currentState ->
-            val newStrokes = currentState.userStrokes + listOf(listOf(position))
+            val newStrokes = currentState.userStrokes + listOf(listOf(acceptedPosition))
             currentState.copy(userStrokes = newStrokes)
         }
     }
@@ -197,19 +202,18 @@ class ChildViewModel  @Inject constructor(
         }
     }
 
-    private fun isValidStartingPosition(position: Offset): Boolean {
+    private fun getAcceptedStartingPosition(position: Offset): Offset? {
         val state = _state.value
-
         val startingPointEnabled = state.learningStepResult?.let { !it.testMode && it.showStartingPoint } ?: false
 
-        if (!startingPointEnabled) return true
+        if (!startingPointEnabled) return position
 
-        val drawing = state.currentPatternDrawing ?: return false
-        val patternResult = state.patternResults.getOrNull(state.currentPattern) ?: return false
+        val drawing = state.currentPatternDrawing ?: return null
+        val patternResult = state.patternResults.getOrNull(state.currentPattern) ?: return null
 
-        if (canvasSize == IntSize.Zero) return false
+        if (canvasSize == IntSize.Zero) return null
 
-        val startingPoint = drawing.getStartingPoint(patternResult.exampleKey)?: return false
+        val startingPoint = drawing.getStartingPoint(patternResult.exampleKey) ?: return null
 
         val patternPoints = drawing.toCanvasPixelStrokes(
             canvasSize = canvasSize,
@@ -220,14 +224,22 @@ class ChildViewModel  @Inject constructor(
         )
 
         val originalIndex = drawing.strokes.flatten().indexOf(startingPoint)
-        if (originalIndex < 0) return false
-        val canvasStartingPoint = patternPoints.flatten().getOrNull(originalIndex) ?: return false
 
-        val startOffset = Offset(x = canvasStartingPoint.x, y = canvasStartingPoint.y)
+        if (originalIndex < 0) return null
+
+        val canvasStartingPoint = patternPoints.flatten().getOrNull(originalIndex) ?: return null
+
+        val startOffset = Offset(
+            x = canvasStartingPoint.x,
+            y = canvasStartingPoint.y
+        )
 
         val tolerancePx = tolerance * density
+        val distance = (position - startOffset).getDistance()
 
-        return (position - startOffset).getDistance() <= tolerancePx
+        if (distance > tolerancePx) return null
+
+        return position
     }
 
     /**
@@ -285,6 +297,9 @@ class ChildViewModel  @Inject constructor(
 
         // starting point
         val correctStartingPoint = if (referenceDrawing != null && patternResult != null) {
+            val originalStartingPoint = referenceDrawing.getStartingPoint(patternResult.exampleKey)
+            val originalIndex = referenceDrawing.strokes.flatten().indexOf(originalStartingPoint)
+
             val patternPx = referenceDrawing.toCanvasPixelStrokes(
                 canvasSize = canvasSize,
                 density = density,
@@ -292,12 +307,23 @@ class ChildViewModel  @Inject constructor(
                 rotationDegrees = currentState.patternRotation,
                 smoothing = patternResult.config.smoothingEnabled
             )
-            StartingPointCheck.isCorrect(
-                userStrokes = currentState.userStrokes,
-                patternStrokes = patternPx,
-                tolerancePx = tolerance * density,   // margin
-                patternKey = patternResult.exampleKey
-            )
+
+            val expectedStartingPoint = if (originalIndex >= 0) {
+                patternPx.flatten().getOrNull(originalIndex)?.let {
+                    Offset(it.x, it.y)
+                }
+            } else null
+
+            if (expectedStartingPoint != null) {
+                StartingPointCheck.isCorrect(
+                    userStrokes = currentState.userStrokes,
+                    expectedStartingPoint = expectedStartingPoint,
+                    tolerancePx = tolerance * density
+                )
+            } else {
+                false
+            }
+
         } else false
 
         _state.update {
