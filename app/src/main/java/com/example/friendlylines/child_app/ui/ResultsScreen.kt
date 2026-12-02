@@ -121,7 +121,7 @@ fun ResultsScreen(
             scope.launch {
                 val saved = withContext(Dispatchers.IO) {
                     runCatching {
-                        val report = ReportBuilder.buildPdfReport(learningStepResult, patterns)
+                        val report = ReportBuilder.buildPdfReport(context, learningStepResult, patterns)
                         PdfExporter.save(context, uri, report)
                     }.isSuccess
                 }

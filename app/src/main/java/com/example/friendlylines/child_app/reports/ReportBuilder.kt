@@ -1,6 +1,8 @@
 
 package com.example.friendlylines.child_app.reports
 
+import android.content.Context
+import com.example.friendlylines.R
 import com.example.friendlylines.child_app.assessment.summarizePatterns
 import com.example.friendlylines.child_app.ui.LearningStepResult
 import com.example.friendlylines.child_app.ui.PatternResult
@@ -18,6 +20,7 @@ object ReportBuilder {
      * PDF
      */
     fun buildPdfReport(
+        context: Context,
         learningStepResult: LearningStepResult,
         patterns: List<PatternResult>
     ): String = buildString {
@@ -32,82 +35,71 @@ object ReportBuilder {
             appendLine("$name: ${value ?: "N/A"}")
         }
 
-        appendLine("FRIENDLY LINES - REPORT")
+        appendLine(context.getString(R.string.pdf_report_title))
         appendLine()
 
-        section("PARAMETERS EXPLANATION")
-        appendLine("shapeMatch - percentage of shape similarity")
-        appendLine("insideArea - percentage of drawing inside the pattern area")
-        appendLine("outsideArea - percentage of drawing outside the pattern area")
-        appendLine("shapeDistance - distance value returned by ShapeCorrectness")
-        appendLine("shapeIsValid - whether the shape passed validity checks")
-        appendLine("timeSeconds - duration of an attempt in seconds")
-        appendLine("isSuccessful - whether the attempt was successful")
-        appendLine("Coordinates in the trajectory CSV are normalized to the 0-1 range")
-        appendLine("Each stroke represents a separate finger movement")
+        section(context.getString(R.string.pdf_learning_step_section))
 
-        section("1. LEARNING STEP (average of all attempts of all patterns)")
+        field(context.getString(R.string.steps_list_header_name), learningStepResult.name)
+        field(context.getString(R.string.results_correct_covering), "${learningStepResult.correctCoverage}%")
+        field(context.getString(R.string.results_line_out_of_bounds), "${learningStepResult.lineOutOfBounds}%")
+        field(context.getString(R.string.results_correct_shape), "${learningStepResult.shapeMatch}%")
+        field(context.getString(R.string.results_starting_point), learningStepResult.showStartingPoint)
+        field(context.getString(R.string.results_accuracy_level), learningStepResult.accuracyLevel)
+        field(context.getString(R.string.test_mode), learningStepResult.testMode)
+        field(context.getString(R.string.time_limit), "${learningStepResult.timeLimit} s")
+        field(context.getString(R.string.attempts), learningStepResult.attempts)
+        field(context.getString(R.string.random_pattern_order), learningStepResult.randomPatternOrder)
 
-        field("Name", learningStepResult.name)
-        field("Correct coverage", "${learningStepResult.correctCoverage}%")
-        field("Line out of bounds", "${learningStepResult.lineOutOfBounds}%")
-        field("Shape match", "${learningStepResult.shapeMatch}%")
-        field("Show starting point", learningStepResult.showStartingPoint)
-        field("Accuracy level", learningStepResult.accuracyLevel)
-        field("Test mode", learningStepResult.testMode)
-        field("Time limit", "${learningStepResult.timeLimit} s")
-        field("Attempts", learningStepResult.attempts)
-        field("Random pattern order", learningStepResult.randomPatternOrder)
-
-        section("2. PATTERN RESULTS")
+        section(context.getString(R.string.pdf_pattern_results_section))
 
         val summaries = summarizePatterns(patterns)
-        field("Number of patterns", patterns.size)
+        field(context.getString(R.string.pdf_number_of_patterns), patterns.size)
 
         summaries.forEachIndexed { index, summary ->
 
-            section("PATTERN ${index + 1}: ${summary.name}")
+            section(context.getString(R.string.pdf_pattern_title) + "${index + 1}: ${summary.name}")
 
-            appendLine("Result (average of all repetitions and attempts)")
-            field("Repetitions", summary.repetitions)
-            field("Attempts", summary.attemptCount)
-            field("Correct coverage", "${summary.insideArea}%")
-            field("Line out of bounds", "${summary.outsideArea}%")
-            field("Shape match", "${summary.shapeMatch}%")
-            field("Correct starting point", "${summary.correctStartingPointPercent}%")
-            field("Thickness", summary.thickness)
-            field("Pattern color", summary.patternColor?.key ?: "random")
-            field("Trace color", summary.traceColor?.key ?: "random")
-            field("Background color", summary.backgroundColor?.key ?: "random")
+            appendLine(context.getString(R.string.pdf_pattern_result))
+            field(context.getString(R.string.num_of_repetitions), summary.repetitions)
+            field(context.getString(R.string.num_of_attempts), summary.attemptCount)
+            field(context.getString(R.string.results_correct_covering), "${summary.insideArea}%")
+            field(context.getString(R.string.results_line_out_of_bounds), "${summary.outsideArea}%")
+            field(context.getString(R.string.results_correct_shape), "${summary.shapeMatch}%")
+            field(context.getString(R.string.results_correct_starting_point), "${summary.correctStartingPointPercent}%")
+            field(context.getString(R.string.pattern_thickness_text), summary.thickness)
+            field(context.getString(R.string.pattern_color_text), summary.patternColor?.key ?: "random")
+            field(context.getString(R.string.drawing_color_text), summary.traceColor?.key ?: "random")
+            field(context.getString(R.string.background_color_text), summary.backgroundColor?.key ?: "random")
 
             val repetitions = patterns.filter { it.configId == summary.configId }
 
             repetitions.forEachIndexed { repetitionIndex, repetition ->
 
                 appendLine()
-                appendLine("REPETITION ${repetitionIndex + 1}")
+                appendLine(context.getString(R.string.pdf_repetition_title) + "${repetitionIndex + 1}")
                 appendLine()
 
-                field("Pattern color", repetition.config.patternColor.key)
-                field("Trace color", repetition.config.traceColor.key)
-                field("Background color", repetition.config.backgroundColor.key)
-                field("Pattern variety", repetition.config.patternVariety)
-                field("Color variety", repetition.config.colorVariety)
-                field("Attempts", repetition.attemptResults.size)
-                field("Last attempt time", "${decimal(repetition.lastAttemptTime)} s")
-                field("Total time", "${decimal(repetition.totalTime)} s")
+                field(context.getString(R.string.pattern_color_text), repetition.config.patternColor.key)
+                field(context.getString(R.string.drawing_color_text), repetition.config.traceColor.key)
+                field(context.getString(R.string.background_color_text), repetition.config.backgroundColor.key)
+                field(context.getString(R.string.pattern_variety_text), repetition.config.patternVariety)
+                field(context.getString(R.string.color_variety_text), repetition.config.colorVariety)
+                field(context.getString(R.string.num_of_attempts), repetition.attemptResults.size)
+                field(context.getString(R.string.pdf_last_attempt_time), "${decimal(repetition.lastAttemptTime)} s")
+                field(context.getString(R.string.pdf_total_time), "${decimal(repetition.totalTime)} s")
 
                 repetition.attemptResults.forEach { attempt ->
 
                     appendLine()
-                    appendLine("ATTEMPT ${attempt.attemptNumber}")
+                    appendLine(context.getString(R.string.pdf_attempt_title) + "${attempt.attemptNumber}")
 
-                    field("Correct coverage", "${attempt.insideArea}%")
-                    field("Line out of bounds", "${attempt.outsideArea}%")
-                    field("Shape match", "${attempt.shapeMatch}%")
-                    field("Correct starting point", attempt.correctStartingPoint)
-                    field("Time", "${decimal(attempt.timeSeconds)} s")
-                    field("Successful", attempt.isSuccessful)
+                    field(context.getString(R.string.results_correct_covering), "${attempt.insideArea}%")
+                    field(context.getString(R.string.results_line_out_of_bounds), "${attempt.outsideArea}%")
+                    field(context.getString(R.string.results_correct_shape), "${attempt.shapeMatch}%")
+                    field(context.getString(R.string.results_correct_starting_point), attempt.correctStartingPoint)
+                    field(context.getString(R.string.pdf_time), "${decimal(attempt.timeSeconds)} s")
+                    field(context.getString(R.string.pdf_successful), attempt.isSuccessful)
                 }
             }
         }
@@ -116,7 +108,9 @@ object ReportBuilder {
     /**
      * CSV
      */
-    fun buildTrajectoryCsv(
+    fun buildCsvReport(
+        context: Context,
+        learningStepResult: LearningStepResult?,
         patterns: List<PatternResult>
     ): String = buildString {
 
@@ -125,44 +119,124 @@ object ReportBuilder {
             return "\"${text.replace("\"", "\"\"")}\""
         }
 
+        fun buildRow(values: List<Any?>) {
+            appendLine(values.joinToString(",") { csv(it) })
+        }
+
+        val summaries = summarizePatterns(patterns)
+
         // column names
         appendLine(
             listOf(
-                "patternId",
-                "patternName",
-                "attemptNumber",
-                "attemptTimeSeconds",
-                "isSuccessful",
-                "strokeNumber",
-                "pointNumber",
-                "x",
-                "y",
-                "timeReached",
-                "pressure"
+                // Learning step
+                context.getString(R.string.csv_learning_step_name),
+                context.getString(R.string.csv_correct_coverage),
+                context.getString(R.string.csv_line_out_of_bounds),
+                context.getString(R.string.csv_shape_match),
+                context.getString(R.string.csv_accuracy_level),
+                context.getString(R.string.csv_show_starting_point),
+                context.getString(R.string.csv_test_mode),
+                context.getString(R.string.csv_time_limit),
+                context.getString(R.string.csv_max_attempts),
+                context.getString(R.string.csv_random_pattern_order),
+
+                // Pattern
+                context.getString(R.string.csv_data_type),
+                context.getString(R.string.csv_pattern_id),
+                context.getString(R.string.csv_pattern_name),
+                context.getString(R.string.csv_pattern_thickness),
+                context.getString(R.string.csv_pattern_color),
+                context.getString(R.string.csv_drawing_color),
+                context.getString(R.string.csv_background_color),
+                context.getString(R.string.csv_pattern_variety),
+                context.getString(R.string.csv_color_variety),
+
+                // Attempt
+                context.getString(R.string.csv_attempt_number),
+                context.getString(R.string.csv_attempt_time_seconds),
+                context.getString(R.string.csv_is_successful),
+                context.getString(R.string.csv_attempt_correct_coverage),
+                context.getString(R.string.csv_attempt_line_out_of_bounds),
+                context.getString(R.string.csv_attempt_shape_match),
+
+                // Trajectory
+                context.getString(R.string.csv_stroke_number),
+                context.getString(R.string.csv_point_number),
+                context.getString(R.string.csv_x),
+                context.getString(R.string.csv_y),
+                context.getString(R.string.csv_time_reached),
+                context.getString(R.string.csv_pressure)
             ).joinToString(",")
         )
 
         patterns.forEach { pattern ->
+            val summary = summaries.firstOrNull { it.configId == pattern.configId }
+
+            val learningStepColumns = listOf(
+                learningStepResult?.name,
+                learningStepResult?.correctCoverage,
+                learningStepResult?.lineOutOfBounds,
+                learningStepResult?.shapeMatch,
+                learningStepResult?.accuracyLevel,
+                learningStepResult?.showStartingPoint,
+                learningStepResult?.testMode,
+                learningStepResult?.timeLimit,
+                learningStepResult?.attempts,
+                learningStepResult?.randomPatternOrder
+            )
+
+            val patternColumns = listOf(
+                pattern.patternId,
+                pattern.patternName,
+                summary?.thickness,
+                pattern.config.patternColor.key,
+                pattern.config.traceColor.key,
+                pattern.config.backgroundColor.key,
+                pattern.config.patternVariety,
+                pattern.config.colorVariety
+            )
+
+            // reference points
+            pattern.referenceStrokes.forEachIndexed { strokeIndex, stroke ->
+                stroke.forEachIndexed { pointIndex, point ->
+                    buildRow(
+                        learningStepColumns + listOf("reference") + patternColumns + listOf(
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            strokeIndex + 1,
+                            pointIndex + 1,
+                            decimal(point.x),
+                            decimal(point.y),
+                            null,
+                            null
+                        )
+                    )
+                }
+            }
+
+            // child's points
             pattern.attemptResults.forEach { attempt ->
-
                 attempt.trajectory.forEachIndexed { strokeIndex, stroke ->
-
                     stroke.forEachIndexed { pointIndex, timedPoint ->
-
-                        appendLine(
-                            listOf(
-                                csv(pattern.patternId),
-                                csv(pattern.patternName),
-                                csv(attempt.attemptNumber),
-                                csv(decimal(attempt.timeSeconds)),
-                                csv(attempt.isSuccessful),
-                                csv(strokeIndex + 1),
-                                csv(pointIndex + 1),
-                                csv(decimal(timedPoint.point.x)),
-                                csv(decimal(timedPoint.point.y)),
-                                csv(decimal(timedPoint.timeReached)),
-                                csv(decimal(timedPoint.pressure))
-                            ).joinToString(",")
+                        buildRow(
+                            learningStepColumns + listOf("trajectory") + patternColumns + listOf(
+                                attempt.attemptNumber,
+                                decimal(attempt.timeSeconds),
+                                attempt.isSuccessful,
+                                attempt.insideArea,
+                                attempt.outsideArea,
+                                attempt.shapeMatch,
+                                strokeIndex + 1,
+                                pointIndex + 1,
+                                decimal(timedPoint.point.x),
+                                decimal(timedPoint.point.y),
+                                decimal(timedPoint.timeReached),
+                                decimal(timedPoint.pressure)
+                            )
                         )
                     }
                 }

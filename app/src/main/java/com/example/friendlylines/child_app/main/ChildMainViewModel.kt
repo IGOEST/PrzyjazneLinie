@@ -3,7 +3,6 @@ package com.example.friendlylines.child_app.main
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
-import android.util.Log.e
 import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -278,7 +277,11 @@ class ChildViewModel  @Inject constructor(
                 smoothing = patternResult.config.smoothingEnabled
             ).map { stroke ->
                 stroke.map { point ->
-                    Offset(point.x, point.y).toNormalized(canvasSize)
+                    val normalized = Offset(point.x, point.y).toNormalized(canvasSize)
+                    Point(
+                        x = normalized.x,
+                        y = normalized.y
+                    )
                 }
             }
 
@@ -630,8 +633,9 @@ class ChildViewModel  @Inject constructor(
             }
         } else {
             val results = currentState.patternResults
+            val learningStepResult = currentState.learningStepResult
             if (_recordingEnabled.value) {
-                val csvContent = ReportBuilder.buildTrajectoryCsv(results)
+                val csvContent = ReportBuilder.buildCsvReport(context, learningStepResult, results)
 
                 viewModelScope.launch(Dispatchers.IO) {
                     try {
@@ -737,8 +741,15 @@ class ChildViewModel  @Inject constructor(
                     0f
                 }
 
+                val updatedResults = _state.value.patternResults.toMutableList()
+                val currentResult = updatedResults.getOrNull(index)
+                if(currentResult != null) {
+                    updatedResults[index] = currentResult.copy(referenceStrokes = activeDrawing?.strokes ?: emptyList())
+                }
+
                 _state.update {
                     it.copy(
+                        patternResults = updatedResults,
                         currentPatternDrawing = activeDrawing,
                         patternScale = scale,
                         patternRotation = rotation

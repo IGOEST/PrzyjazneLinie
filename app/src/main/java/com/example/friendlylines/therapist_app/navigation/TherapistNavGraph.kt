@@ -3,6 +3,7 @@ package com.example.friendlylines.therapist_app.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -65,6 +66,7 @@ fun TherapistNavGraph(
         }
 
         composable<TherapistNavRoutes.Home> {
+
             HomeScreen(
                 onGalleryClick = { navController.navigate(TherapistNavRoutes.Gallery) },
                 onLearningStepsClick = { navController.navigate(TherapistNavRoutes.LearningStepsList) },

@@ -135,12 +135,14 @@
     <string name="results_choose_pattern">Wybierz wzór</string>
     <string name="results_starting_point_1">Wyświetlanie punktu</string>
     <string name="results_starting_point_2">startowego</string>
+    <string name="results_starting_point">Wyświetlanie punktu startowego</string>
     <string name="results_test_mode">Tryb testu</string>
     <string name="results_correct_covering">Poprawne pokrycie</string>
     <string name="results_line_out_of_bounds">Ślad poza linią</string>
     <string name="results_correct_shape">Zgodność kształtu</string>
     <string name="results_correct_starting_point_1">Prawidłowy punkt</string>
     <string name="results_correct_starting_point_2">startowy</string>
+    <string name="results_correct_starting_point">Prawidłowy punkt startowy</string>
     <string name="results_random">Losowy</string>
     <string name="results_of_learning_step">Wyniki kroku uczenia</string>
     <string name="results_of_pattern">Wyniki wzoru</string>
@@ -284,5 +286,50 @@
     <string name="enable_recording">Włącz nagrywanie</string>
     <string name="back_button_text">WRÓĆ</string>
     <string name="results_accuracy_level">Poziom dokładności</string>
+
+    <string name="csv_pattern_id">idWzoru</string>
+    <string name="csv_pattern_name">nazwaWzoru</string>
+    <string name="csv_attempt_number">numerPróby</string>
+    <string name="csv_attempt_time_seconds">czasPróbySekundy</string>
+    <string name="csv_is_successful">czyUdana</string>
+    <string name="csv_stroke_number">numerPociągnięcia</string>
+    <string name="csv_point_number">numerPunktu</string>
+    <string name="csv_x">x</string>
+    <string name="csv_y">y</string>
+    <string name="csv_time_reached">czasDotarcia</string>
+    <string name="csv_pressure">nacisk</string>
+    <string name="csv_learning_step_name">nazwaKrokuNauki</string>
+    <string name="csv_correct_coverage">poprawnePokrycie</string>
+    <string name="csv_line_out_of_bounds">liniaPozaObszarem</string>
+    <string name="csv_shape_match">dopasowanieKsztaltu</string>
+    <string name="csv_accuracy_level">poziomDokladnosci</string>
+    <string name="csv_show_starting_point">pokazPunktStartowy</string>
+    <string name="csv_test_mode">trybTestowy</string>
+    <string name="csv_time_limit">limitCzasu</string>
+    <string name="csv_max_attempts">maksymalnaLiczbaProb</string>
+    <string name="csv_random_pattern_order">losowaKolejnoscWzorow</string>
+    <string name="csv_pattern_thickness">gruboscWzoru</string>
+    <string name="csv_pattern_color">kolorWzoru</string>
+    <string name="csv_drawing_color">kolorRysowania</string>
+    <string name="csv_background_color">kolorTla</string>
+    <string name="csv_pattern_variety">roznorodnoscWzorow</string>
+    <string name="csv_color_variety">roznorodnoscKolorow</string>
+    <string name="csv_attempt_correct_coverage">poprawnePokrycieProby</string>
+    <string name="csv_attempt_line_out_of_bounds">liniaPozaObszaremProby</string>
+    <string name="csv_attempt_shape_match">dopasowanieKsztaltuProby</string>
+    <string name="csv_data_type">typDanych</string>
+
+    <string name="pdf_report_title">PRZYJAZNE LINIE - RAPORT</string>
+    <string name="pdf_learning_step_section">1. KROK UCZENIA (średnia ze wszystkich prób wszystkich wzorów)</string>
+    <string name="pdf_pattern_results_section">2. WYNIKI WZORÓW</string>
+    <string name="pdf_number_of_patterns">Liczba wzorów</string>
+    <string name="pdf_pattern_title">WZÓR</string>
+    <string name="pdf_pattern_result">Wynik (średnia ze wszystkich powtórzeń i prób)</string>
+    <string name="pdf_repetition_title">POWTÓRZENIE</string>
+    <string name="pdf_last_attempt_time">Czas ostatniej próby</string>
+    <string name="pdf_total_time">Całkowity czas</string>
+    <string name="pdf_attempt_title">PRÓBA</string>
+    <string name="pdf_time">Czas</string>
+    <string name="pdf_successful">Udana</string>
 
 </resources>
