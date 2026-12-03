@@ -20,7 +20,7 @@ import com.example.shared.data.entities.PointEntity
         LearningStepEntity::class,
         LearningStepPatternEntity::class
     ],
-    version = 12,
+    version = 13,
     exportSchema = false
 )
 @ColumnTypeConverters(

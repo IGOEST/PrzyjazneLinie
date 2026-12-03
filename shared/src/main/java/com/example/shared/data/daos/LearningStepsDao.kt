@@ -62,6 +62,9 @@ interface LearningStepsDao {
     @Query("UPDATE learning_steps SET isActive = :isActive WHERE id = :id")
     suspend fun setActive(id: Long, isActive: Boolean)
 
+    @Query("UPDATE learning_steps SET recordingEnabled = :recordingEnabled WHERE id = :id")
+    suspend fun enableRecordingStep(id: Long, recordingEnabled: Boolean)
+
     @Query("SELECT * FROM learning_steps WHERE isActive = 1 LIMIT 1")
     suspend fun getActiveStep(): LearningStepEntity
 
@@ -84,6 +87,14 @@ interface LearningStepsDao {
         setActive(
             id = id,
             isActive = isActive
+        )
+    }
+
+    @Transaction
+    suspend fun enableRecording(id: Long, recordingEnabled: Boolean) {
+        enableRecordingStep(
+            id = id,
+            recordingEnabled = recordingEnabled
         )
     }
 

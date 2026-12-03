@@ -37,6 +37,7 @@ data class LearningStepResult(
     val endFanfare: Boolean,
     val endAnimation: Boolean,
     val isExample: Boolean = false,
+    val recordingEnabled: Boolean
 )
 
 data class PatternResult(

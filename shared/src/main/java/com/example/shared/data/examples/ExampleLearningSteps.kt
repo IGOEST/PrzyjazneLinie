@@ -23,6 +23,8 @@ object ExampleLearningSteps {
                     isTest = false,
                     isExample = true,
 
+                    recordingEnabled = false,
+
                     learning = LearningStepsLearningDraft(
                         repetitions = 3,
                         attempts = 2,
@@ -52,6 +54,8 @@ object ExampleLearningSteps {
                     isTest = false,
                     isExample = true,
 
+                    recordingEnabled = false,
+
                     learning = LearningStepsLearningDraft(
                         repetitions = 3,
                         attempts = 2,
@@ -80,6 +84,8 @@ object ExampleLearningSteps {
                     isLearning = true,
                     isTest = false,
                     isExample = true,
+
+                    recordingEnabled = false,
 
                     learning = LearningStepsLearningDraft(
                         repetitions = 1,

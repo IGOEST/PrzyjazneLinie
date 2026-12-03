@@ -47,8 +47,8 @@ fun ChildMainScreen(viewModel: ChildViewModel = hiltViewModel()) {
                 },
                 canPlay = !(state.learningStepResult == null || state.patternResults.isEmpty()),
                 onPlayClick = { viewModel.onEvent(ChildMainEvent.GoToNextScreen)},
-                recordingEnabled = recordingEnabled,
-                onRecordingEnabledChanged = viewModel::setRecordingEnabled
+//                recordingEnabled = recordingEnabled,
+//                onRecordingEnabledChanged = viewModel::setRecordingEnabled
             )
         }
         "game" -> {

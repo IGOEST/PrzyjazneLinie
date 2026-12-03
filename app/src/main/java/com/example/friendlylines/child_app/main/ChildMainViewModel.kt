@@ -101,10 +101,6 @@ class ChildViewModel  @Inject constructor(
     private val _recordingEnabled = MutableStateFlow(false)
     val recordingEnabled: StateFlow<Boolean> = _recordingEnabled.asStateFlow()
 
-    fun setRecordingEnabled(enabled: Boolean) {
-        _recordingEnabled.value = enabled
-    }
-
     /**
      * INITIALIZATION
      */
@@ -762,6 +758,7 @@ class ChildViewModel  @Inject constructor(
     }
 
     private fun loadActiveStepData(step: LearningStepEntity) {
+        _recordingEnabled.value = step.recordingEnabled
         viewModelScope.launch {
             try {
                 val activePatterns = learningStepRepository.getPatternConfigurations(step.id)
@@ -790,7 +787,8 @@ class ChildViewModel  @Inject constructor(
                     animationsEnabled = step.reinforcements.animationsEnabled,
                     animations = step.reinforcements.enabledAnimationThemes,
                     endFanfare = step.reinforcements.endSessionFanfareEnabled,
-                    endAnimation = step.reinforcements.endSessionAnimationEnabled
+                    endAnimation = step.reinforcements.endSessionAnimationEnabled,
+                    recordingEnabled = step.recordingEnabled
                 )
                 for (p in activePatterns) {
                     for (i in 0 until repetitions) {

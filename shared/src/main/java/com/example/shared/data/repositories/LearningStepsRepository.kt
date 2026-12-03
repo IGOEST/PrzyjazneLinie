@@ -35,6 +35,8 @@ class LearningStepsRepository @Inject constructor(
             isTest = draft.isTest,
             isExample = draft.isExample,
 
+            recordingEnabled = false,
+
             learning = draft.learning,
             test = draft.test,
             reinforcements = draft.reinforcements
@@ -106,6 +108,7 @@ class LearningStepsRepository @Inject constructor(
             isLearning = learningStep.isLearning,
             isTest = learningStep.isTest,
             isExample = learningStep.isExample,
+            recordingEnabled = learningStep.recordingEnabled,
             patterns = LearningStepsPatternsDraft(
                 patterns = patternDrafts
             ),
@@ -147,6 +150,13 @@ class LearningStepsRepository @Inject constructor(
         )
     }
 
+    suspend fun enableRecording(id: Long, recordingEnabled: Boolean) {
+        learningStepsDao.enableRecording(
+            id = id,
+            recordingEnabled = recordingEnabled
+        )
+    }
+
     suspend fun updateLearningStepMode(id: Long, isTest: Boolean) {
         learningStepsDao.updateMode(
             id = id,
@@ -167,6 +177,8 @@ class LearningStepsRepository @Inject constructor(
             isLearning = current.isLearning,
             isTest = current.isTest,
             isExample = current.isExample,
+
+            recordingEnabled = current.recordingEnabled,
 
             learning = draft.learning,
             test = draft.test,

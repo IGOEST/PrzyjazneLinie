@@ -7,6 +7,7 @@ data class LearningStepsDraft(
     val isLearning: Boolean = true,
     val isTest: Boolean = false,
     val isExample: Boolean = false,
+    val recordingEnabled: Boolean = false,
 
     val patterns: LearningStepsPatternsDraft,
     val learning: LearningStepsLearningDraft,

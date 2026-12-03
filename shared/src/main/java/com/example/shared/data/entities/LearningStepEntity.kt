@@ -21,6 +21,8 @@ data class LearningStepEntity(
     val isTest: Boolean = false,
     val isExample: Boolean,
 
+    val recordingEnabled: Boolean = false,
+
     @Embedded(prefix = "learning_")
     val learning: LearningStepsLearningDraft = LearningStepsLearningDraft(),
 
