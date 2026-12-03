@@ -281,7 +281,7 @@
     <string name="csv_point_number">pointNumber</string>
     <string name="csv_x">x</string>
     <string name="csv_y">y</string>
-    <string name="csv_time_reached">timeReached</string>
+    <string name="csv_timestamp">timestamp</string>
     <string name="csv_pressure">pressure</string>
     <string name="csv_learning_step_name">learningStepName</string>
     <string name="csv_correct_coverage">correctCoverage</string>

@@ -6,6 +6,8 @@ import com.example.friendlylines.R
 import com.example.friendlylines.child_app.assessment.summarizePatterns
 import com.example.friendlylines.child_app.ui.LearningStepResult
 import com.example.friendlylines.child_app.ui.PatternResult
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 object ReportBuilder {
@@ -108,6 +110,14 @@ object ReportBuilder {
     /**
      * CSV
      */
+    private fun formatTimestamp(timestamp: Long): String {
+        val formatter = SimpleDateFormat(
+            "yyyy-MM-dd HH:mm:ss.SSS",
+            Locale.US
+        )
+        return "'${formatter.format(Date(timestamp))}"
+    }
+
     fun buildCsvReport(
         context: Context,
         learningStepResult: LearningStepResult?,
@@ -164,7 +174,7 @@ object ReportBuilder {
                 context.getString(R.string.csv_point_number),
                 context.getString(R.string.csv_x),
                 context.getString(R.string.csv_y),
-                context.getString(R.string.csv_time_reached),
+                context.getString(R.string.csv_timestamp),
                 context.getString(R.string.csv_pressure)
             ).joinToString(",")
         )
@@ -234,7 +244,7 @@ object ReportBuilder {
                                 pointIndex + 1,
                                 decimal(timedPoint.point.x),
                                 decimal(timedPoint.point.y),
-                                decimal(timedPoint.timeReached),
+                                formatTimestamp(timedPoint.timestamp),
                                 decimal(timedPoint.pressure)
                             )
                         )

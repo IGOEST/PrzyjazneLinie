@@ -157,7 +157,7 @@ class ChildViewModel  @Inject constructor(
                 mutableListOf(
                     PointWithTime(
                         point = Point(x = acceptedPosition.x, y = acceptedPosition.y),
-                        timeReached = timeReached
+                        timestamp = System.currentTimeMillis()
                     )
                 )
             )
@@ -173,7 +173,7 @@ class ChildViewModel  @Inject constructor(
         if (_state.value.isReinforcementPlaying || !strokeAccepted) return
 
         if (_recordingEnabled.value) {
-            val timeReached = (SystemClock.elapsedRealtime() - attemptStartedAt) / 1000f
+            // val timeReached = (SystemClock.elapsedRealtime() - attemptStartedAt) / 1000f
             val stroke = recordedStrokes.lastOrNull()
             // onDragStart has no pressure, first move provides it for the first point
             if (stroke != null && stroke[0].pressure == null && stroke.size == 1) {
@@ -182,7 +182,7 @@ class ChildViewModel  @Inject constructor(
             stroke?.add(
                 PointWithTime(
                     point = Point(x = position.x, y = position.y),
-                    timeReached = timeReached,
+                    timestamp = System.currentTimeMillis(),
                     pressure = pressure
                 )
             )
@@ -373,19 +373,19 @@ class ChildViewModel  @Inject constructor(
     ): List<List<PointWithTime>> {
         if (!_recordingEnabled.value) return emptyList()
         if (canvasSize == IntSize.Zero) return emptyList()
-        val timeInterval = 0.1f
+        val timeInterval = 100L
 
         return recordedStrokes.mapNotNull { stroke ->
             if (stroke.isEmpty()) return@mapNotNull null
 
             val sampledPoints = mutableListOf<PointWithTime>()
             sampledPoints.add(stroke.first())
-            var lastSavedTime = stroke.first().timeReached
+            var lastSavedTime = stroke.first().timestamp
 
             for (point in stroke.drop(1)) {
-                if (point.timeReached - lastSavedTime >= timeInterval) {
+                if (point.timestamp - lastSavedTime >= timeInterval) {
                     sampledPoints.add(point)
-                    lastSavedTime = point.timeReached
+                    lastSavedTime = point.timestamp
                 }
             }
 
@@ -404,7 +404,7 @@ class ChildViewModel  @Inject constructor(
                         x = normalized.x,
                         y = normalized.y
                     ),
-                    timeReached = timedPoint.timeReached,
+                    timestamp = timedPoint.timestamp,
                     pressure = timedPoint.pressure
                 )
             }
