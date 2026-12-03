@@ -296,7 +296,7 @@
     <string name="csv_point_number">numerPunktu</string>
     <string name="csv_x">x</string>
     <string name="csv_y">y</string>
-    <string name="csv_time_reached">czasDotarcia</string>
+    <string name="csv_timestamp">czas</string>
     <string name="csv_pressure">nacisk</string>
     <string name="csv_learning_step_name">nazwaKrokuNauki</string>
     <string name="csv_correct_coverage">poprawnePokrycie</string>
