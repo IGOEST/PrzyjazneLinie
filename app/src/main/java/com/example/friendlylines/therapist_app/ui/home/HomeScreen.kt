@@ -19,6 +19,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -37,6 +40,7 @@ import com.example.friendlylines.therapist_app.backgrounds.HomeBackground
 import com.example.friendlylines.therapist_app.ui.components.InfoIconButton
 import com.example.friendlylines.therapist_app.ui.components.TemplateButton
 import com.example.friendlylines.therapist_app.navigation.TemplateTopAppBar
+import com.example.friendlylines.therapist_app.ui.components.TemplateInfoDialog
 import com.example.friendlylines.therapist_app.ui.components.TemplateToggleSwitch
 
 @Composable
@@ -50,6 +54,12 @@ fun HomeScreen(
     val activeLearningStep by viewModel.activeLearningStep.collectAsStateWithLifecycle()
 
     val recordingEnabled by viewModel.recordingEnabled.collectAsStateWithLifecycle()
+
+    val canRecord by viewModel.canRecord.collectAsStateWithLifecycle()
+
+    var showCannotRecordInfo by remember {
+        mutableStateOf(false)
+    }
 
     BackHandler { onBackClick() }
 
@@ -129,7 +139,13 @@ fun HomeScreen(
                             Spacer(modifier = Modifier.size(8.dp.scaled()))
                             TemplateToggleSwitch(
                                 checked = recordingEnabled,
-                                onCheckedChange = viewModel::setRecordingEnabled
+                                onCheckedChange = { enabled ->
+                                    if (canRecord) {
+                                        viewModel.setRecordingEnabled(enabled)
+                                    } else {
+                                        showCannotRecordInfo = true
+                                    }
+                                }
                             )
                         }
                     }
@@ -177,6 +193,16 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+
+        if (showCannotRecordInfo) {
+            TemplateInfoDialog(
+                title = stringResource(R.string.cannot_play_dialog_title),
+                message = stringResource(R.string.cannot_play_dialog_message),
+                onDismiss = {
+                    showCannotRecordInfo = false
+                }
+            )
         }
     }
 }

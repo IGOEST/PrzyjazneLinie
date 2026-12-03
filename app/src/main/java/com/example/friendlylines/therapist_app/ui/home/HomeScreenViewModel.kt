@@ -23,25 +23,32 @@ class HomeScreenViewModel @Inject constructor(
     private val _recordingEnabled = MutableStateFlow(false)
     val recordingEnabled: StateFlow<Boolean> = _recordingEnabled.asStateFlow()
 
+    private val _canRecord = MutableStateFlow(false)
+    val canRecord = _canRecord.asStateFlow()
+
     fun loadActiveLearningStep() {
         viewModelScope.launch {
             val step = learningStepsRepository.getActiveStepForHomeScreen()
 
             _activeLearningStep.value = step
             _recordingEnabled.value = step?.recordingEnabled ?: false
+            _canRecord.value = step != null
         }
     }
 
     fun setRecordingEnabled(enabled: Boolean) {
         val stepId = _activeLearningStep.value?.id ?: return
 
-        _recordingEnabled.value = enabled
-
         viewModelScope.launch {
-            learningStepsRepository.enableRecording(
-                id = stepId,
-                recordingEnabled = enabled
-            )
+            try {
+                learningStepsRepository.enableRecording(
+                    id = stepId,
+                    recordingEnabled = enabled
+                )
+
+                _recordingEnabled.value = enabled
+
+            } catch (e: Exception) {}
         }
     }
 }

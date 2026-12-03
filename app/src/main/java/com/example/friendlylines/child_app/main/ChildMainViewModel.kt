@@ -105,14 +105,14 @@ class ChildViewModel  @Inject constructor(
      * INITIALIZATION
      */
     init {
-    viewModelScope.launch {
-        learningStepRepository.observeActiveStep().collect { step ->
-            if (step != null) {
-                loadActiveStepData(step)
+        viewModelScope.launch {
+            learningStepRepository.observeActiveStep().collect { step ->
+                if (step != null) {
+                    loadActiveStepData(step)
+                }
             }
         }
     }
-}
 
     /**
      * EVENT HANDLING
@@ -140,15 +140,19 @@ class ChildViewModel  @Inject constructor(
     private var strokeAccepted = false
 
     private fun handlePointerDown(position: Offset) {
+        strokeAccepted = false
         if (_state.value.isReinforcementPlaying) return
 //        if(!isValidStartingPosition(position)) return
-        val acceptedPosition = getAcceptedStartingPosition(position) ?: return
-        strokeAccepted = false
+        val acceptedPosition = if (_state.value.userStrokes.isEmpty()) {
+            getAcceptedStartingPosition(position) ?: return
+        } else {
+            position
+        }
+        strokeAccepted = true
         stopTimeLimitCountdown()
         finishTimerJob?.cancel()
 
         if (_recordingEnabled.value) {
-            val timeReached = (SystemClock.elapsedRealtime() - attemptStartedAt) / 1000f
             recordedStrokes.add(
                 mutableListOf(
                     PointWithTime(
