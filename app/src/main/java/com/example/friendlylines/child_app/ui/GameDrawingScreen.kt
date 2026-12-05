@@ -1,6 +1,7 @@
 package com.example.friendlylines.child_app.ui
 
 import android.media.MediaPlayer
+import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -50,6 +51,8 @@ import com.example.friendlylines.theme.FriendlyLinesColors
 import com.example.friendlylines.theme.FriendlyLinesTextStyles
 import com.example.friendlylines.theme.scaled
 import com.example.friendlylines.therapist_app.ui.materials.create_new.componenets.PatternPreview
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 
 @Composable
 fun GameDrawingScreen(
@@ -137,9 +140,11 @@ fun GameDrawingScreen(
                         if (isMenuOpen || isReinforcementPlaying) return@pointerInput
                         detectDragGestures(
                             onDragStart = { offset ->
+                                Log.d("MOUSE_POSITION", "Drag start: $offset")
                                 viewModel.onEvent(ChildMainEvent.OnPointerDown(offset))
                             },
                             onDrag = { change, _ ->
+                                Log.d("MOUSE_POSITION", "Position: ${change.position}")
                                 viewModel.onEvent(ChildMainEvent.OnPointerMove(change.position, change.pressure))
                             },
                             onDragEnd = {
@@ -165,7 +170,10 @@ fun GameDrawingScreen(
                         modifier = Modifier
                             .fillMaxWidth(0.8f)
                             .fillMaxHeight(0.7f)
-                            .align(Alignment.Center),
+                            .align(Alignment.Center)
+                            .onGloballyPositioned { coordinates ->
+                                Log.d("PREVIEW_LAYOUT","Position: ${coordinates.positionInRoot()}, Size: ${coordinates.size}".trimIndent())
+                            },
                         strokeColor = currentPatternResult?.config?.patternColor?.color ?: FriendlyLinesColors.Shades.Black,
                         strokeWidth = currentPatternResult?.config?.patternThicknessDp ?: 10.dp.scaled(),
                         showStartingPoint = (gameState.learningStepResult?.testMode == false && gameState.learningStepResult?.showStartingPoint == true),

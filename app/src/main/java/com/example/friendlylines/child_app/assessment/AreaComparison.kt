@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.util.Log
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import com.example.friendlylines.therapist_app.ui.materials.geometry.calculateNormalizedBounds
@@ -262,6 +263,8 @@ fun PatternDrawing.toCanvasPixelStrokes(
     val rotatedH = (effW * sin + effH * cos).coerceAtLeast(0.001f)
 
     val scale = minOf(availableWidth / rotatedW, availableHeight / rotatedH) * scaleMultiplier
+
+    Log.d("VIEWMODEL_SCALE","Bounds: $bounds, Available width: $availableWidth, Available height: $availableHeight, Base scale: ${minOf(availableWidth / rotatedW, availableHeight / rotatedH)}, Multiplier: $scaleMultiplier, Final scale: $scale, Rotation: $rotationDegrees".trimIndent())
 
     val offsetX = (previewWidth - bounds.width * scale) / 2f
     val offsetY = (previewHeight - bounds.height * scale) / 2f

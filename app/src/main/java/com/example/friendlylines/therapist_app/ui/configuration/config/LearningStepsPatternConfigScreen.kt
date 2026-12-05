@@ -7,13 +7,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Scaffold
@@ -32,6 +35,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.composables.core.ScrollArea
+import com.composables.core.Thumb
+import com.composables.core.VerticalScrollbar
+import com.composables.core.rememberScrollAreaState
 import com.example.friendlylines.R
 import com.example.friendlylines.theme.FriendlyLinesColors
 import com.example.friendlylines.theme.FriendlyLinesTextStyles
@@ -48,6 +55,8 @@ import com.example.friendlylines.therapist_app.navigation.TemplateTopAppBar
 import com.example.friendlylines.therapist_app.ui.configuration.patterns.LearningStepsPatternsEvent
 import com.example.friendlylines.therapist_app.ui.configuration.settings.LearningStepsSettingsEvent
 import com.example.friendlylines.therapist_app.ui.configuration.settings.LearningStepsSettingsViewModel
+import com.example.friendlylines.therapist_app.ui.materials.components.SCROLLBAR_SHAPE
+import com.example.friendlylines.therapist_app.ui.materials.components.SCROLLBAR_WIDTH
 import com.example.friendlylines.therapist_app.ui.materials.create_new.componenets.PatternPreview
 import com.example.shared.data.drafts.ColorOption
 import com.example.shared.data.drafts.PatternWidth
@@ -165,6 +174,7 @@ fun LearningStepPatternConfigScreen(
     }
 
     val leftListState = rememberLazyListState()
+    val leftListScroll = rememberScrollAreaState(leftListState)
 
     LaunchedEffect(existingConfig?.id) {
         existingConfig?.let { config ->
@@ -210,145 +220,169 @@ fun LearningStepPatternConfigScreen(
                         .weight(1f)
                         .fillMaxHeight()
                 ) {
-                    LazyColumn(
-                        state = leftListState,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .padding(30.dp.scaled()),
-                        verticalArrangement = Arrangement.spacedBy(30.dp.scaled()),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                    ScrollArea(
+                        state = leftListScroll,
+                        modifier = Modifier.weight(1f)
                     ) {
-                        item {
-                            TemplateSlider(
-                                values = thicknessValues,
-                                selectedIndex = selectedWidth.ordinal,
-                                onValueSelected = { index ->
-                                    selectedWidth = PatternWidth.entries[index]
-                                },
-                                showHeader = true,
-                                showInfoIcon = true,
-                                headerText = stringResource(R.string.pattern_thickness_text),
-                                infoTitle = stringResource(R.string.pattern_thickness_text),
-                                infoMessage = stringResource(R.string.pattern_thickness_info)
-                            )
-                        }
-
-                        item {
-                            TemplateDropdown(
-                                value = patternColor,
-                                options = availablePatternColors,
-                                onOptionSelected = {
-                                    patternColor = it
-                                },
-                                label = stringResource(R.string.pattern_color_text),
-                                optionLabel = { option ->
-                                    option?.let { colorNames[it.key] } ?: ""
-                                },
-                                showEmptyOption = true,
-                                showHeader = true,
-                                headerText = stringResource(R.string.pattern_color_text)
-                            )
-                        }
-
-                        item {
-                            TemplateDropdown(
-                                value = writingColor,
-                                options = availableWritingColors,
-                                onOptionSelected = {
-                                    writingColor = it
-                                },
-                                label = stringResource(R.string.drawing_color_text),
-                                optionLabel = { option ->
-                                    option?.let { colorNames[it.key] } ?: ""
-                                },
-                                showEmptyOption = true,
-                                showHeader = true,
-                                headerText = stringResource(R.string.drawing_color_text)
-                            )
-                        }
-
-                        item {
-                            TemplateDropdown(
-                                value = backgroundColor,
-                                options = availableBackgroundColors,
-                                onOptionSelected = {
-                                    backgroundColor = it
-                                },
-                                label = stringResource(R.string.background_color_text),
-                                optionLabel = { option ->
-                                    option?.let { colorNames[it.key] } ?: ""
-                                },
-                                showEmptyOption = true,
-                                showHeader = true,
-                                headerText = stringResource(R.string.background_color_text)
-                            )
-                        }
-
-                        item {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            LazyColumn(
+                                state = leftListState,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .padding(30.dp.scaled()),
+                                verticalArrangement = Arrangement.spacedBy(30.dp.scaled()),
+                                horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp.scaled()),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    InfoIconButton(
-                                        infoTitle = stringResource(R.string.pattern_variety_text),
-                                        infoMessage = stringResource(R.string.pattern_variety_info),
-                                        modifier = Modifier.size(24.dp.scaled()),
-                                        defaultTint = FriendlyLinesColors.InfoIcon.InfoDefault,
-                                        activeTint = FriendlyLinesColors.InfoIcon.InfoActive,
-                                        disabledTint = FriendlyLinesColors.Neutral.N300
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.pattern_variety_text),
-                                        style = FriendlyLinesTextStyles.headingH5Regular,
-                                        color = FriendlyLinesColors.PrimaryFriendlyLines.P900
+                                item {
+                                    TemplateSlider(
+                                        values = thicknessValues,
+                                        selectedIndex = selectedWidth.ordinal,
+                                        onValueSelected = { index ->
+                                            selectedWidth = PatternWidth.entries[index]
+                                        },
+                                        showHeader = true,
+                                        showInfoIcon = true,
+                                        headerText = stringResource(R.string.pattern_thickness_text),
+                                        infoTitle = stringResource(R.string.pattern_thickness_text),
+                                        infoMessage = stringResource(R.string.pattern_thickness_info)
                                     )
                                 }
 
-                                TemplateToggleSwitch(
-                                    checked = patternVariety,
-                                    onCheckedChange = {
-                                        patternVariety = it
+                                item {
+                                    TemplateDropdown(
+                                        value = patternColor,
+                                        options = availablePatternColors,
+                                        onOptionSelected = {
+                                            patternColor = it
+                                        },
+                                        label = stringResource(R.string.pattern_color_text),
+                                        optionLabel = { option ->
+                                            option?.let { colorNames[it.key] } ?: ""
+                                        },
+                                        showEmptyOption = true,
+                                        showHeader = true,
+                                        headerText = stringResource(R.string.pattern_color_text)
+                                    )
+                                }
+
+                                item {
+                                    TemplateDropdown(
+                                        value = writingColor,
+                                        options = availableWritingColors,
+                                        onOptionSelected = {
+                                            writingColor = it
+                                        },
+                                        label = stringResource(R.string.drawing_color_text),
+                                        optionLabel = { option ->
+                                            option?.let { colorNames[it.key] } ?: ""
+                                        },
+                                        showEmptyOption = true,
+                                        showHeader = true,
+                                        headerText = stringResource(R.string.drawing_color_text)
+                                    )
+                                }
+
+                                item {
+                                    TemplateDropdown(
+                                        value = backgroundColor,
+                                        options = availableBackgroundColors,
+                                        onOptionSelected = {
+                                            backgroundColor = it
+                                        },
+                                        label = stringResource(R.string.background_color_text),
+                                        optionLabel = { option ->
+                                            option?.let { colorNames[it.key] } ?: ""
+                                        },
+                                        showEmptyOption = true,
+                                        showHeader = true,
+                                        headerText = stringResource(R.string.background_color_text)
+                                    )
+                                }
+
+                                item {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Row(
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp.scaled()),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            InfoIconButton(
+                                                infoTitle = stringResource(R.string.pattern_variety_text),
+                                                infoMessage = stringResource(R.string.pattern_variety_info),
+                                                modifier = Modifier.size(24.dp.scaled()),
+                                                defaultTint = FriendlyLinesColors.InfoIcon.InfoDefault,
+                                                activeTint = FriendlyLinesColors.InfoIcon.InfoActive,
+                                                disabledTint = FriendlyLinesColors.Neutral.N300
+                                            )
+                                            Text(
+                                                text = stringResource(R.string.pattern_variety_text),
+                                                style = FriendlyLinesTextStyles.headingH5Regular,
+                                                color = FriendlyLinesColors.PrimaryFriendlyLines.P900
+                                            )
+                                        }
+
+                                        TemplateToggleSwitch(
+                                            checked = patternVariety,
+                                            onCheckedChange = {
+                                                patternVariety = it
+                                            }
+                                        )
                                     }
-                                )
+                                }
+
+                                item {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Row(
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp.scaled()),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            InfoIconButton(
+                                                infoTitle = stringResource(R.string.color_variety_text),
+                                                infoMessage = stringResource(R.string.color_variety_info),
+                                                modifier = Modifier.size(24.dp.scaled()),
+                                                defaultTint = FriendlyLinesColors.InfoIcon.InfoDefault,
+                                                activeTint = FriendlyLinesColors.InfoIcon.InfoActive,
+                                                disabledTint = FriendlyLinesColors.Neutral.N300
+                                            )
+                                            Text(
+                                                text = stringResource(R.string.color_variety_text),
+                                                style = FriendlyLinesTextStyles.headingH5Regular,
+                                                color = FriendlyLinesColors.PrimaryFriendlyLines.P900
+                                            )
+                                        }
+
+                                        TemplateToggleSwitch(
+                                            checked = colorVariety,
+                                            onCheckedChange = {
+                                                colorVariety = it
+                                            }
+                                        )
+                                    }
+                                }
                             }
-                        }
 
-                        item {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                            Spacer(modifier = Modifier.width(16.dp.scaled()))
+
+                            VerticalScrollbar(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .width(SCROLLBAR_WIDTH.scaled())
                             ) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp.scaled()),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    InfoIconButton(
-                                        infoTitle = stringResource(R.string.color_variety_text),
-                                        infoMessage = stringResource(R.string.color_variety_info),
-                                        modifier = Modifier.size(24.dp.scaled()),
-                                        defaultTint = FriendlyLinesColors.InfoIcon.InfoDefault,
-                                        activeTint = FriendlyLinesColors.InfoIcon.InfoActive,
-                                        disabledTint = FriendlyLinesColors.Neutral.N300
+                                Thumb(
+                                    Modifier.background(
+                                        color = FriendlyLinesColors.PrimaryFriendlyLines.P700,
+                                        shape = RoundedCornerShape(SCROLLBAR_SHAPE.scaled())
                                     )
-                                    Text(
-                                        text = stringResource(R.string.color_variety_text),
-                                        style = FriendlyLinesTextStyles.headingH5Regular,
-                                        color = FriendlyLinesColors.PrimaryFriendlyLines.P900
-                                    )
-                                }
-
-                                TemplateToggleSwitch(
-                                    checked = colorVariety,
-                                    onCheckedChange = {
-                                        colorVariety = it
-                                    }
                                 )
                             }
                         }
