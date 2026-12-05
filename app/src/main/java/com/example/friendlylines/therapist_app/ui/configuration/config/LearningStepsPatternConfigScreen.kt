@@ -97,7 +97,7 @@ fun LearningStepPatternConfigScreen(
     }
 
     var colorVariety by remember {
-        mutableStateOf(false)
+        mutableStateOf(true)
     }
 
     val thicknessValues = listOf(
@@ -246,13 +246,9 @@ fun LearningStepPatternConfigScreen(
                                         patternColor = selected
                                     }
                                 },
-                                label = stringResource(R.string.pattern_color_text),
+                                label = if (colorsLocked) randomColorLabel else stringResource(R.string.pattern_color_text),
                                 optionLabel = { option ->
-                                    if (colorsLocked) {
-                                        randomColorLabel
-                                    } else {
-                                        option?.let { colorNames[it.key] } ?: ""
-                                    }
+                                    option?.let { colorNames[it.key] } ?: ""
                                 },
                                 showEmptyOption = !colorsLocked,
                                 showHeader = true,
@@ -269,13 +265,9 @@ fun LearningStepPatternConfigScreen(
                                         writingColor = selected
                                     }
                                 },
-                                label = stringResource(R.string.drawing_color_text),
+                                label = if (colorsLocked) randomColorLabel else stringResource(R.string.drawing_color_text),
                                 optionLabel = { option ->
-                                    if (colorsLocked) {
-                                        randomColorLabel
-                                    } else {
-                                        option?.let { colorNames[it.key] } ?: ""
-                                    }
+                                    option?.let { colorNames[it.key] } ?: ""
                                 },
                                 showEmptyOption = !colorsLocked,
                                 showHeader = true,
@@ -292,13 +284,9 @@ fun LearningStepPatternConfigScreen(
                                         backgroundColor = selected
                                     }
                                 },
-                                label = stringResource(R.string.background_color_text),
+                                label = if (colorsLocked) randomColorLabel else stringResource(R.string.background_color_text),
                                 optionLabel = { option ->
-                                    if (colorsLocked) {
-                                        randomColorLabel
-                                    } else {
-                                        option?.let { colorNames[it.key] } ?: ""
-                                    }
+                                    option?.let { colorNames[it.key] } ?: ""
                                 },
                                 showEmptyOption = !colorsLocked,
                                 showHeader = true,
