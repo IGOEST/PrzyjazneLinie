@@ -147,6 +147,9 @@ fun LearningStepPatternConfigScreen(
 
     val availableBackgroundColors = backgroundColors
 
+    val randomColorLabel = stringResource(R.string.results_random)
+    val colorsLocked = colorVariety
+
     var showSaveConfigDialog by remember {
         mutableStateOf(false)
     }
@@ -236,16 +239,22 @@ fun LearningStepPatternConfigScreen(
 
                         item {
                             TemplateDropdown(
-                                value = patternColor,
+                                value = if (colorsLocked) null else patternColor,
                                 options = availablePatternColors,
-                                onOptionSelected = {
-                                    patternColor = it
+                                onOptionSelected = { selected ->
+                                    if (!colorsLocked) {
+                                        patternColor = selected
+                                    }
                                 },
                                 label = stringResource(R.string.pattern_color_text),
                                 optionLabel = { option ->
-                                    option?.let { colorNames[it.key] } ?: ""
+                                    if (colorsLocked) {
+                                        randomColorLabel
+                                    } else {
+                                        option?.let { colorNames[it.key] } ?: ""
+                                    }
                                 },
-                                showEmptyOption = true,
+                                showEmptyOption = !colorsLocked,
                                 showHeader = true,
                                 headerText = stringResource(R.string.pattern_color_text)
                             )
@@ -253,16 +262,22 @@ fun LearningStepPatternConfigScreen(
 
                         item {
                             TemplateDropdown(
-                                value = writingColor,
+                                value = if (colorsLocked) null else writingColor,
                                 options = availableWritingColors,
-                                onOptionSelected = {
-                                    writingColor = it
+                                onOptionSelected = { selected ->
+                                    if (!colorsLocked) {
+                                        writingColor = selected
+                                    }
                                 },
                                 label = stringResource(R.string.drawing_color_text),
                                 optionLabel = { option ->
-                                    option?.let { colorNames[it.key] } ?: ""
+                                    if (colorsLocked) {
+                                        randomColorLabel
+                                    } else {
+                                        option?.let { colorNames[it.key] } ?: ""
+                                    }
                                 },
-                                showEmptyOption = true,
+                                showEmptyOption = !colorsLocked,
                                 showHeader = true,
                                 headerText = stringResource(R.string.drawing_color_text)
                             )
@@ -270,16 +285,22 @@ fun LearningStepPatternConfigScreen(
 
                         item {
                             TemplateDropdown(
-                                value = backgroundColor,
+                                value = if (colorsLocked) null else backgroundColor,
                                 options = availableBackgroundColors,
-                                onOptionSelected = {
-                                    backgroundColor = it
+                                onOptionSelected = { selected ->
+                                    if (!colorsLocked) {
+                                        backgroundColor = selected
+                                    }
                                 },
                                 label = stringResource(R.string.background_color_text),
                                 optionLabel = { option ->
-                                    option?.let { colorNames[it.key] } ?: ""
+                                    if (colorsLocked) {
+                                        randomColorLabel
+                                    } else {
+                                        option?.let { colorNames[it.key] } ?: ""
+                                    }
                                 },
-                                showEmptyOption = true,
+                                showEmptyOption = !colorsLocked,
                                 showHeader = true,
                                 headerText = stringResource(R.string.background_color_text)
                             )
