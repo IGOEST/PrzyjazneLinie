@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Inventory
@@ -26,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -94,49 +96,57 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp.scaled()),
                 ) {
-                    Column(
-                        modifier = Modifier.padding(bottom = 32.dp.scaled()),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp.scaled()),
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .wrapContentWidth(Alignment.CenterHorizontally)
+                            .padding(bottom = 32.dp.scaled()),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(32.dp.scaled())
+//                        modifier = Modifier
+//                            .fillMaxWidth(0.5f),
+//                        horizontalArrangement = Arrangement.Center,
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth(0.5f),
-                            horizontalArrangement = Arrangement.Center,
-                        ) {
-                            Text(
-                                text = activeLearningStep?.let { step ->
-                                    val stepName = if (step.isExample) {
-                                        ExampleStepsNames.exampleLearningStepNameFor(step.name)
-                                    } else {
-                                        step.name
-                                    }
+                        Text(
+                            modifier = Modifier.weight(1f, fill = false),
+                            text = activeLearningStep?.let { step ->
+                                val stepName = if (step.isExample) {
+                                    ExampleStepsNames.exampleLearningStepNameFor(step.name)
+                                } else {
+                                    step.name
+                                }
 
-                                    stringResource(R.string.active_learning_step) + " $stepName" + " (${
-                                        if (step.isTest) stringResource(
-                                            R.string.test_mode
-                                        ) else stringResource(R.string.learning_mode)
-                                    })"
-                                } ?: stringResource(R.string.no_active_step),
-                                style = FriendlyLinesTextStyles.headingH5Regular,
-                                color = FriendlyLinesColors.PrimaryFriendlyLines.P1000,
-                                textAlign = TextAlign.Center
-                            )
-                        }
+                                stringResource(R.string.active_learning_step) + " $stepName" + " (${
+                                    if (step.isTest) stringResource(
+                                        R.string.test_mode
+                                    ) else stringResource(R.string.learning_mode)
+                                })"
+                            } ?: stringResource(R.string.no_active_step),
+                            style = FriendlyLinesTextStyles.headingH5Regular,
+                            color = FriendlyLinesColors.PrimaryFriendlyLines.P1000,
+                            textAlign = TextAlign.Center,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis
+                        )
 
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 8.dp.scaled()),
+//                            modifier = Modifier
+//                                .fillMaxWidth()
+//                                .padding(horizontal = 8.dp.scaled()),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
+                            horizontalArrangement = Arrangement.spacedBy(8.dp.scaled())
                         ) {
+                            InfoIconButton(
+                                infoTitle = stringResource(R.string.info_dialog_title),
+                                infoMessage = stringResource(R.string.recording_info_message),
+                                defaultTint = FriendlyLinesColors.InfoIcon.InfoDefault,
+                                activeTint = FriendlyLinesColors.InfoIcon.InfoActive,
+                                disabledTint = FriendlyLinesColors.Neutral.N300
+                            )
                             Text(
                                 text = stringResource(R.string.enable_recording),
                                 color = FriendlyLinesColors.PrimaryFriendlyLines.P1000,
                                 style = FriendlyLinesTextStyles.headingH5Regular
                             )
-                            Spacer(modifier = Modifier.size(8.dp.scaled()))
                             TemplateToggleSwitch(
                                 checked = recordingEnabled,
                                 onCheckedChange = { enabled ->
@@ -197,8 +207,8 @@ fun HomeScreen(
 
         if (showCannotRecordInfo) {
             TemplateInfoDialog(
-                title = stringResource(R.string.cannot_play_dialog_title),
-                message = stringResource(R.string.cannot_play_dialog_message),
+                title = stringResource(R.string.cannot_record_dialog_title),
+                message = stringResource(R.string.cannot_record_dialog_message),
                 onDismiss = {
                     showCannotRecordInfo = false
                 }

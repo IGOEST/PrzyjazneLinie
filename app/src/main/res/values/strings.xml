@@ -202,7 +202,7 @@
     <string name="delete_icon_description">Delete</string>
     <string name="edit_icon_description">Edit</string>
     <string name="cannot_play_dialog_title">Can\'t start</string>
-    <string name="cannot_play_dialog_message">The active learning step doesn\'t have enough patterns configured for the selected mode. Add materials to be able to run it.</string>
+    <string name="cannot_play_dialog_message">The active learning step doesn\'t have enough patterns configured for the selected mode or you have not activate any learning step. Add materials or activate a learning step to be able to run it.</string>
     <string name="pattern_add_button_info_message">Adds another pattern to this learning step,  for which you can configure properties that will be used during the game.</string>
     <string name="pattern_list_header_actions_label_info_message">Use these actions to edit, copy, or delete a learning step. You can also use the arrows to move the pattern up/down the list and change the order in which patterns are displayed during the game.</string>
     <string name="patterns_list_header_learning">In learning</string>
@@ -316,6 +316,12 @@
     <string name="pdf_attempt_title">ATTEMPT</string>
     <string name="pdf_time">Time</string>
     <string name="pdf_successful">Successful</string>
+    <string name="recording_info_message">If recording mode is enabled, detailed information will be automatically downloaded to the device after every learning step. It is intended for analysis.</string>
+    <string name="cannot_record_dialog_title">Can\'t record</string>
+    <string name="cannot_record_dialog_message">Cannot turn on recording, because you have not activated any learning step. Activate a learning step to enable recording.</string>
+    <string name="recording_info">Recording</string>
+    <string name="enabled_label">Enabled</string>
+    <string name="disabled_label">Disabled</string>
 
 </resources>
 

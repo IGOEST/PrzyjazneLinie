@@ -216,13 +216,13 @@
     <string name="delete_icon_description">Usuń</string>
     <string name="edit_icon_description">Edytuj</string>
     <string name="cannot_play_dialog_title">Nie można uruchomić</string>
-    <string name="cannot_play_dialog_message">Aktywny krok uczenia nie ma wystarczającej liczby wzorów skonfigurowanych dla wybranego trybu. Dodaj materiały, aby móc go uruchomić.</string>
+    <string name="cannot_play_dialog_message">Aktywny krok uczenia nie ma wystarczającej liczby wzorów skonfigurowanych dla wybranego trybu lub żaden krok uczenia nie został aktywowany. Dodaj materiały lub aktywuj krok uczenia, aby móc go uruchomić.</string>
     <string name="pattern_add_button_info_message">Dodaje kolejny wzór do tego kroku uczenia, dla którego będziesz mógł skonfigurować właściwości używane podczas gry.</string>
     <string name="pattern_list_header_actions_label_info_message">Użyj tych akcji, aby edytować, kopiować lub usuwać krok nauki. Możesz też użyć strzałek, aby przesuwać wzór w górę/w dół listy i zmieniać kolejność w kórej wzory są wyświetlane podczas gry.</string>
     <string name="patterns_list_header_learning">W uczeniu</string>
     <string name="patterns_list_header_test">W teście</string>
     <string name="learning_steps_pattern_help">Do kroku uczenia nie dodano jeszcze żadnych wzorów. Aby to zrobić, kliknij przycisk „DODAJ WZÓR”.</string>
-    <string name="hide_exemplary_patterns_info_message">" Gdy zaznaczone, przykładowe wzory dołączone do aplikacji są ukrywane - widoczne są tylko wzory utworzone samodzielnie."</string>
+    <string name="hide_exemplary_patterns_info_message">Gdy zaznaczone, przykładowe wzory dołączone do aplikacji są ukrywane - widoczne są tylko wzory utworzone samodzielnie.</string>
     <string name="learning_steps_patterns_tab_info_message">Dodaj wzory, króre będą używane w tym kroku uczenia.</string>
     <string name="learning_steps_learning_tab_info_message">Skonfiguruj, jak wygląda i przebiega każda próba podczas uczenia oraz jakie wsparcie otrzymuje dziecko.</string>
     <string name="learning_steps_reinforcements_tab_info_message">Wybierz wzmocnienia słowne, wizualne i końcowe, które pomogą dziecku utrwalić zdobytą wiedzę.</string>
@@ -331,5 +331,11 @@
     <string name="pdf_attempt_title">PRÓBA</string>
     <string name="pdf_time">Czas</string>
     <string name="pdf_successful">Udana</string>
+    <string name="recording_info_message">Jeśli tryb nagrywania jest włączony, do urządzenia będą automatycznie pobierane szczegółowe informacje po każdym kroku uczenia. Nagrywanie jest przeznaczone do analizy.</string>
+    <string name="cannot_record_dialog_title">Nie można nagrywać</string>
+    <string name="cannot_record_dialog_message">Nie można włączyć nagrywania, ponieważ nie aktywowano żadnego kroku uczenia. Aby włączyć nagrywanie, należy aktywować krok uczenia.</string>
+    <string name="recording_info">Nagrywanie</string>
+    <string name="enabled_label">Włączone</string>
+    <string name="disabled_label">Wyłączone</string>
 
 </resources>
