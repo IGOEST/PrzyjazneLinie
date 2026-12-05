@@ -12,6 +12,7 @@ import com.example.friendlylines.components.InfoSplashScreen
 import com.example.friendlylines.child_app.ui.MainMenuScreen
 import com.example.friendlylines.child_app.ui.ResultsScreen
 import com.example.friendlylines.name_mapping.ExampleStepsNames
+import com.example.friendlylines.therapist_app.ui.home.HomeScreenViewModel
 import kotlinx.coroutines.delay
 
 @Composable
@@ -47,7 +48,7 @@ fun ChildMainScreen(viewModel: ChildViewModel = hiltViewModel()) {
                 },
                 canPlay = !(state.learningStepResult == null || state.patternResults.isEmpty()),
                 onPlayClick = { viewModel.onEvent(ChildMainEvent.GoToNextScreen)},
-//                recordingEnabled = recordingEnabled,
+                recordingEnabled = recordingEnabled,
 //                onRecordingEnabledChanged = viewModel::setRecordingEnabled
             )
         }

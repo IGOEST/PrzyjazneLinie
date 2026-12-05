@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AssignmentTurnedIn
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
@@ -45,7 +46,7 @@ fun MainMenuScreen(
     mode: String = "",
     canPlay: Boolean,
     onPlayClick: () -> Unit,
-//    recordingEnabled: Boolean,
+    recordingEnabled: Boolean,
 //    onRecordingEnabledChanged: (Boolean) -> Unit
 ) {
     ChildGameStartBackground {
@@ -95,8 +96,14 @@ fun MainMenuScreen(
                     )
                     InfoRow(
                         icon = Icons.Filled.Settings,
-                        label = stringResource(R.string.chosen_mode),
+                        label = stringResource(R.string.chosen_mode) + ": ",
                         value = mode,
+                        fontScale = fontScale
+                    )
+                    InfoRow(
+                        icon = Icons.Filled.Save,
+                        label = stringResource(R.string.recording_info) + ": ",
+                        value = if (recordingEnabled) stringResource(R.string.enabled_label) else stringResource(R.string.disabled_label),
                         fontScale = fontScale
                     )
 //                    Row(
