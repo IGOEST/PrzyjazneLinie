@@ -245,9 +245,22 @@ class ChildViewModel  @Inject constructor(
             y = canvasStartingPoint.y
         )
 
-        val tolerancePx = tolerance * density
+        val strokeWidth = patternResult.config.patternThicknessDp.value
+//        val tolerancePx = strokeWidth * 2f
+//        val tolerancePx = 48f * density
+//        val tolerancePx = tolerance * density
+//        Log.d("DENSITY", "density: $density")
+        val tolerancePx = strokeWidth * density
         val distance = (position - startOffset).getDistance()
 
+//        Log.d("Thickness", "$strokeWidth")
+//        Log.d("START", "startOffset: $startOffset, canvas: $canvasStartingPoint, startingPoint: $startingPoint")
+//        Log.d("USER", "$position")
+//        Log.d("USER", "${startOffset + Offset(strokeWidth.toLong())}")
+//        Log.d("DISTANCE", "$tolerancePx, $distance, ${distance > tolerancePx}")
+
+        Log.d("START_CHECK", "Pointer: $position, Starting point: $startOffset, Distance: $distance, Radius: $tolerancePx, Density: $density, Stroke width dp: ${patternResult.config.patternThicknessDp.value}".trimIndent())
+        Log.d("COORDINATES", "Canvas size: $canvasSize, Preview width: ${canvasSize.width * 0.8f}, Preview height: ${canvasSize.height * 0.7f}, Pointer: $position, Starting point: $startOffset, Distance: $distance, Rotation: ${state.patternRotation}, Scale: ${state.patternScale}".trimIndent())
         if (distance > tolerancePx) return null
 
         return position

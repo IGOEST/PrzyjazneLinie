@@ -1,5 +1,6 @@
 package com.example.friendlylines.therapist_app.ui.materials.create_new.componenets
 
+import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -9,7 +10,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.DrawStyle
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.friendlylines.theme.FriendlyLinesColors
 import com.example.friendlylines.theme.scaled
@@ -86,6 +89,7 @@ fun PatternPreview(
 
         val scale = baseScale * transform.scale
 
+        Log.d("PREVIEW_SCALE", "Bounds: $bounds, Base scale: $baseScale, Transform scale: ${transform.scale}, Final scale: $scale, Rotation: ${transform.rotation}".trimIndent())
 
         val drawingWidth = bounds.width * scale
         val drawingHeight = bounds.height * scale
@@ -111,7 +115,6 @@ fun PatternPreview(
                     singlePointRadius = singlePointRadius
                 )
             }
-
             if (showStartingPoint) {
                 val firstPoint = drawing.getStartingPoint(patternKey)
 
@@ -120,6 +123,8 @@ fun PatternPreview(
                         x = (firstPoint.x - bounds.minX) * scale + offset.x,
                         y = (firstPoint.y - bounds.minY) * scale + offset.y
                     )
+
+                    Log.d("PREVIEW_COORDINATES", "Canvas size: $size, Starting point: $startPosition, Scale: $scale, Offset: $offset".trimIndent())
 
                     val startRadius = strokeWidth.toPx()
 
