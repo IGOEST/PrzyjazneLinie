@@ -100,12 +100,14 @@ fun MainMenuScreen(
                         value = mode,
                         fontScale = fontScale
                     )
-                    InfoRow(
-                        icon = Icons.Filled.Save,
-                        label = stringResource(R.string.recording_info) + ": ",
-                        value = if (recordingEnabled) stringResource(R.string.enabled_label) else stringResource(R.string.disabled_label),
-                        fontScale = fontScale
-                    )
+                    if (recordingEnabled){
+                        InfoRow(
+                            icon = Icons.Filled.Save,
+                            label = stringResource(R.string.recording_info) + ": ",
+                            value = stringResource(R.string.enabled_label),
+                            fontScale = fontScale
+                        )
+                    }
 //                    Row(
 //                        modifier = Modifier
 //                            .fillMaxWidth()
