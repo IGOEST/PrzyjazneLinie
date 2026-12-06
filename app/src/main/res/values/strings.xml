@@ -322,6 +322,8 @@
     <string name="recording_info">Recording</string>
     <string name="enabled_label">Enabled</string>
     <string name="disabled_label">Disabled</string>
+    <string name="reinforcements_praise_awesome">Awesome</string>
+    <string name="reinforcements_praise_amazing">Amazing</string>
 
 </resources>
 

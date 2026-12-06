@@ -66,14 +66,9 @@ fun LearningStepsReinforcementScreen(
                         .verticalScroll(scrollState),
                     verticalArrangement = Arrangement.spacedBy(40.dp.scaled()),
                 ) {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(SECTION_SPACING.scaled()),
+                    ReinforcementSection(
+                        title = stringResource(R.string.reinforcements_praise_header),
                     ) {
-                        Text(
-                            text = stringResource(R.string.reinforcements_praise_header) + ":",
-                            style = FriendlyLinesTextStyles.headingH5Regular,
-                            color = FriendlyLinesColors.PrimaryFriendlyLines.P900,
-                        )
                         OptionCheckboxGroup(
                             options = LearningStepsReinforcementsDraft.PRAISE_WORDS,
                             checked = draft.enabledPraiseWords,
@@ -90,14 +85,9 @@ fun LearningStepsReinforcementScreen(
                             }
                         )
                     }
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(SECTION_SPACING.scaled()),
+                    ReinforcementSection(
+                        title = stringResource(R.string.reinforcements_animation_header)
                     ) {
-                        Text(
-                            text = stringResource(R.string.reinforcements_animation_header) + ":",
-                            style = FriendlyLinesTextStyles.headingH5Regular,
-                            color = FriendlyLinesColors.PrimaryFriendlyLines.P900,
-                        )
                         OptionCheckboxGroup(
                             options = LearningStepsReinforcementsDraft.ANIMATION_THEMES,
                             checked = draft.enabledAnimationThemes,
@@ -114,14 +104,9 @@ fun LearningStepsReinforcementScreen(
                             }
                         )
                     }
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(SECTION_SPACING.scaled()),
+                    ReinforcementSection(
+                        title = stringResource(R.string.reinforcements_end_header)
                     ) {
-                        Text(
-                            text = stringResource(R.string.reinforcements_end_header) + ":",
-                            style = FriendlyLinesTextStyles.headingH5Regular,
-                            color = FriendlyLinesColors.PrimaryFriendlyLines.P900,
-                        )
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp.scaled())) {
                             CheckboxRow(
                                 checked = draft.endSessionAnimationEnabled,
@@ -153,6 +138,24 @@ fun LearningStepsReinforcementScreen(
 }
 
 @Composable
+private fun ReinforcementSection(
+    title: String,
+    content: @Composable () -> Unit
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(SECTION_SPACING.scaled())
+    ) {
+        Text(
+            text = "$title:",
+            style = FriendlyLinesTextStyles.headingH5Regular,
+            color = FriendlyLinesColors.PrimaryFriendlyLines.P900
+        )
+
+        content()
+    }
+}
+
+@Composable
 private fun OptionCheckboxGroup(
     options: Set<String>,
     checked: Set<String>,
@@ -161,24 +164,24 @@ private fun OptionCheckboxGroup(
     onCheckedChanged: (Set<String>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val optionList = options.toList()
-    val leftColumnSize = (optionList.size + 1) / 2
-    val columns = listOf(optionList.take(leftColumnSize), optionList.drop(leftColumnSize))
+    val options = options.toList()
+    val midpoint = (options.size + 1) / 2
+    val optionColumns = listOf(options.take(midpoint), options.drop(midpoint))
 
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
         Row(
             modifier = modifier.fillMaxWidth(CHECKBOX_SECTION_WIDTH_FRACTION),
             horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP.scaled()),
         ) {
-            columns.forEach { column ->
+            optionColumns.forEach { column ->
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ROW_GAP.scaled())) {
                     column.forEach { option ->
                         CheckboxRow(
                             checked = option in checked,
                             label = label(option),
-                            onCheckedChange = { newChecked ->
-                                val next = if (newChecked) checked + option else checked - option
-                                if (allowEmpty || next.isNotEmpty()) onCheckedChanged(next)
+                            onCheckedChange = { isSelected ->
+                                val updatedSelection = if (isSelected) checked + option else checked - option
+                                if (allowEmpty || updatedSelection.isNotEmpty()) onCheckedChanged(updatedSelection)
                             }
                         )
                     }
@@ -195,9 +198,9 @@ private fun CheckboxRow(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     Row(
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp.scaled()),
-        modifier = Modifier.fillMaxWidth()
+        horizontalArrangement = Arrangement.spacedBy(8.dp.scaled())
     ) {
         TemplateCheckbox(
             checked = checked,
@@ -225,9 +228,11 @@ internal fun String.animationThemeLabelRes(): Int =
 
 internal fun String.praiseWordLabelRes(): Int =
     when (this) {
-        "dobrze" -> R.string.reinforcements_praise_good
+        "good" -> R.string.reinforcements_praise_good
         "super" -> R.string.reinforcements_praise_super
-        "świetnie" -> R.string.reinforcements_praise_great
-        "brawo" -> R.string.reinforcements_praise_bravo
+        "great" -> R.string.reinforcements_praise_great
+        "awesome" -> R.string.reinforcements_praise_awesome
+        "amazing" -> R.string.reinforcements_praise_amazing
+        "bravo" -> R.string.reinforcements_praise_bravo
         else -> R.string.reinforcements_praise_bravo
     }

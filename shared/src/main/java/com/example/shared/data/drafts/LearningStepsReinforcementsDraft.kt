@@ -11,10 +11,12 @@ data class LearningStepsReinforcementsDraft(
     companion object {
         val PRAISE_WORDS: Set<String> =
             setOf(
-                "dobrze",
+                "good",
                 "super",
-                "świetnie",
-                "brawo",
+                "great",
+                "awesome",
+                "amazing",
+                "bravo",
             )
         val ANIMATION_THEMES: Set<String> =
             setOf(

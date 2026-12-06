@@ -293,7 +293,7 @@ fun GameDrawingScreen(
 
 private fun praiseResourceIds(word: String): List<Int> =
     when (word) {
-        "dobrze" -> listOf(
+        "good" -> listOf(
             R.raw.dobrze1,
             R.raw.dobrze2,
             R.raw.dobrze3,
@@ -307,18 +307,23 @@ private fun praiseResourceIds(word: String): List<Int> =
             R.raw.super4
         )
 
-        "świetnie" -> listOf(
+        "great" -> listOf(
             R.raw.swietnie1,
             R.raw.swietnie2,
             R.raw.swietnie3,
             R.raw.swietnie4
         )
 
-        "brawo" -> listOf(
+        "bravo" -> listOf(
             R.raw.brawo1,
             R.raw.brawo2,
             R.raw.brawo3
         )
 
-        else -> emptyList()
+        else -> listOf(
+            R.raw.brawo1,
+            R.raw.brawo2,
+            R.raw.brawo3
+        )
+//        else -> emptyList()
     }

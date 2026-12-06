@@ -337,5 +337,7 @@
     <string name="recording_info">Nagrywanie</string>
     <string name="enabled_label">Włączone</string>
     <string name="disabled_label">Wyłączone</string>
+    <string name="reinforcements_praise_awesome">Ekstra</string>
+    <string name="reinforcements_praise_amazing">Rewelacja</string>
 
 </resources>
