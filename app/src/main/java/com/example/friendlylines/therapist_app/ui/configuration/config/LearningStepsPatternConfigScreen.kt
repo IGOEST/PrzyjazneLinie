@@ -50,6 +50,7 @@ import com.example.friendlylines.therapist_app.ui.configuration.settings.Learnin
 import com.example.friendlylines.therapist_app.ui.configuration.settings.LearningStepsSettingsViewModel
 import com.example.friendlylines.therapist_app.ui.materials.create_new.componenets.PatternPreview
 import com.example.shared.data.drafts.ColorOption
+import com.example.shared.data.drafts.PatternConfigOptions
 import com.example.shared.data.drafts.PatternWidth
 import com.example.shared.data.drafts.toDp
 
@@ -97,7 +98,7 @@ fun LearningStepPatternConfigScreen(
     }
 
     var colorVariety by remember {
-        mutableStateOf(true)
+        mutableStateOf(false)
     }
 
     val thicknessValues = listOf(
@@ -115,20 +116,26 @@ fun LearningStepPatternConfigScreen(
     val patternAndWritingColors = PatternConfigColors.patternAndWriting()
     val backgroundColors = PatternConfigColors.background()
 
-    val defaultPatternColor = patternAndWritingColors.first()
-    val defaultWritingColor = patternAndWritingColors.first{ it != defaultPatternColor}
-    val defaultBackgroundColor = backgroundColors.first()
-
-    var patternColor by remember {
-        mutableStateOf<ColorOption?>(defaultPatternColor)
+    val initialRandomColors = remember(configId, existingConfig?.id) {
+        if (existingConfig == null) PatternConfigOptions.randomColorSet() else null
     }
 
-    var writingColor by remember {
-        mutableStateOf<ColorOption?>(defaultWritingColor)
+    var patternColor by remember(configId, existingConfig?.id) {
+        mutableStateOf<ColorOption?>(
+            existingConfig?.patternColor ?: initialRandomColors?.pattern
+        )
     }
 
-    var backgroundColor by remember {
-        mutableStateOf<ColorOption?>(defaultBackgroundColor)
+    var writingColor by remember(configId, existingConfig?.id) {
+        mutableStateOf<ColorOption?>(
+            existingConfig?.writingColor ?: initialRandomColors?.trace
+        )
+    }
+
+    var backgroundColor by remember(configId, existingConfig?.id) {
+        mutableStateOf<ColorOption?>(
+            existingConfig?.backgroundColor ?: initialRandomColors?.background
+        )
     }
 
     val colorNames = patternAndWritingColors
@@ -171,10 +178,16 @@ fun LearningStepPatternConfigScreen(
 
     LaunchedEffect(existingConfig?.id) {
         existingConfig?.let { config ->
+            val randomColors = if (
+                config.patternColor == null ||
+                config.writingColor == null ||
+                config.backgroundColor == null
+            ) { PatternConfigOptions.randomColorSet() } else { null }
+
             selectedWidth = config.width
-            patternColor = config.patternColor ?: defaultPatternColor
-            writingColor = config.writingColor ?: defaultWritingColor
-            backgroundColor = config.backgroundColor
+            patternColor = config.patternColor ?: randomColors?.pattern
+            writingColor = config.writingColor ?: randomColors?.trace
+            backgroundColor = config.backgroundColor ?: randomColors?.background
             patternVariety = config.patternVariety
             colorVariety = config.colorVariety
         }
