@@ -1,6 +1,5 @@
 package com.example.friendlylines.therapist_app.ui.materials.create_new.componenets
 
-import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -89,8 +88,6 @@ fun PatternPreview(
 
         val scale = baseScale * transform.scale
 
-        Log.d("PREVIEW_SCALE", "Bounds: $bounds, Base scale: $baseScale, Transform scale: ${transform.scale}, Final scale: $scale, Rotation: ${transform.rotation}".trimIndent())
-
         val drawingWidth = bounds.width * scale
         val drawingHeight = bounds.height * scale
 
@@ -123,8 +120,6 @@ fun PatternPreview(
                         x = (firstPoint.x - bounds.minX) * scale + offset.x,
                         y = (firstPoint.y - bounds.minY) * scale + offset.y
                     )
-
-                    Log.d("PREVIEW_COORDINATES", "Canvas size: $size, Starting point: $startPosition, Scale: $scale, Offset: $offset".trimIndent())
 
                     val startRadius = strokeWidth.toPx()
 

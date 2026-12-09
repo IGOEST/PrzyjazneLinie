@@ -28,7 +28,7 @@ class ShapeCorrectness (
     private val minSampleCount: Int = 32,
     private val maxSampleCount: Int = 1024,
     private val sampleCountMultiplier: Double = 100.0,
-    private val maxStrokesToMatch: Int = 8,
+    private val maxStrokesToMatch: Int = 5,
     private val turnImportance: Double = 1.5
 ) {
     init {

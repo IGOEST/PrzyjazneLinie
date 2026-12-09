@@ -1,7 +1,7 @@
 package com.example.friendlylines.child_app.ui
 
+import android.content.Context
 import android.media.MediaPlayer
-import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -53,6 +53,7 @@ import com.example.friendlylines.theme.scaled
 import com.example.friendlylines.therapist_app.ui.materials.create_new.componenets.PatternPreview
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.core.os.ConfigurationCompat
 
 @Composable
 fun GameDrawingScreen(
@@ -72,7 +73,9 @@ fun GameDrawingScreen(
         viewModel.effects.collect { effect ->
             when (effect) {
                 is ReinforcementEvent.PlayPraise -> {
-                    val resourceId = praiseResourceIds(effect.word).randomOrNull()
+                    val language = getAppLanguage(context)
+
+                    val resourceId = praiseResourceIds(effect.word, language)
 
                     if (resourceId == null) {
                         viewModel.onPraisePlaybackFinished()
@@ -140,11 +143,9 @@ fun GameDrawingScreen(
                         if (isMenuOpen || isReinforcementPlaying) return@pointerInput
                         detectDragGestures(
                             onDragStart = { offset ->
-                                Log.d("MOUSE_POSITION", "Drag start: $offset")
                                 viewModel.onEvent(ChildMainEvent.OnPointerDown(offset))
                             },
                             onDrag = { change, _ ->
-                                Log.d("MOUSE_POSITION", "Position: ${change.position}")
                                 viewModel.onEvent(ChildMainEvent.OnPointerMove(change.position, change.pressure))
                             },
                             onDragEnd = {
@@ -170,10 +171,7 @@ fun GameDrawingScreen(
                         modifier = Modifier
                             .fillMaxWidth(0.8f)
                             .fillMaxHeight(0.7f)
-                            .align(Alignment.Center)
-                            .onGloballyPositioned { coordinates ->
-                                Log.d("PREVIEW_LAYOUT","Position: ${coordinates.positionInRoot()}, Size: ${coordinates.size}".trimIndent())
-                            },
+                            .align(Alignment.Center),
                         strokeColor = currentPatternResult?.config?.patternColor?.color ?: FriendlyLinesColors.Shades.Black,
                         strokeWidth = currentPatternResult?.config?.patternThicknessDp ?: 10.dp.scaled(),
                         showStartingPoint = (gameState.learningStepResult?.testMode == false && gameState.learningStepResult?.showStartingPoint == true),
@@ -291,39 +289,48 @@ fun GameDrawingScreen(
     }
 }
 
-private fun praiseResourceIds(word: String): List<Int> =
-    when (word) {
-        "good" -> listOf(
-            R.raw.dobrze1,
-            R.raw.dobrze2,
-            R.raw.dobrze3,
-            R.raw.dobrze4
-        )
+private fun getAppLanguage(context: Context): String {
+    return ConfigurationCompat.getLocales(
+        context.resources.configuration
+    )[0]?.language ?: "en"
+}
 
-        "super" -> listOf(
-            R.raw.super1,
-            R.raw.super2,
-            R.raw.super3,
-            R.raw.super4
-        )
+// All recordings were made by dr inż. Agnieszka Landowska (nailie@pg.edu.pl)
+private fun praiseResourceIds(
+    word: String,
+    language: String
+): Int? {
+    return when (word) {
+        "good" -> when (language) {
+            "pl" -> R.raw.dobrze_pl
+            else -> R.raw.good_eng
+        }
 
-        "great" -> listOf(
-            R.raw.swietnie1,
-            R.raw.swietnie2,
-            R.raw.swietnie3,
-            R.raw.swietnie4
-        )
+        "super" -> when (language) {
+            "pl" -> R.raw.super_pl
+            else -> R.raw.super_eng
+        }
 
-        "bravo" -> listOf(
-            R.raw.brawo1,
-            R.raw.brawo2,
-            R.raw.brawo3
-        )
+        "great" -> when (language) {
+            "pl" -> R.raw.swietnie_pl
+            else -> R.raw.great_eng
+        }
 
-        else -> listOf(
-            R.raw.brawo1,
-            R.raw.brawo2,
-            R.raw.brawo3
-        )
-//        else -> emptyList()
+        "awesome" -> when (language) {
+            "pl" -> R.raw.ekstra_pl
+            else -> R.raw.awesome_eng
+        }
+
+        "amazing" -> when (language) {
+            "pl" -> R.raw.rewelacja_pl
+            else -> R.raw.amazing_eng
+        }
+
+        "bravo" -> when (language) {
+            "pl" -> R.raw.brawo_pl
+            else -> R.raw.bravo_eng
+        }
+
+        else -> null
     }
+}

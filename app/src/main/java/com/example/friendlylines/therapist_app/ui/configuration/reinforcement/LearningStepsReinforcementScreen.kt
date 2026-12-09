@@ -164,24 +164,24 @@ private fun OptionCheckboxGroup(
     onCheckedChanged: (Set<String>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val options = options.toList()
-    val midpoint = (options.size + 1) / 2
-    val optionColumns = listOf(options.take(midpoint), options.drop(midpoint))
+    val optionList = options.toList()
+    val leftColumnSize = (optionList.size + 1) / 2
+    val columns = listOf(options.take(leftColumnSize), options.drop(leftColumnSize))
 
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
         Row(
             modifier = modifier.fillMaxWidth(CHECKBOX_SECTION_WIDTH_FRACTION),
             horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP.scaled()),
         ) {
-            optionColumns.forEach { column ->
+            columns.forEach { column ->
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ROW_GAP.scaled())) {
                     column.forEach { option ->
                         CheckboxRow(
                             checked = option in checked,
                             label = label(option),
-                            onCheckedChange = { isSelected ->
-                                val updatedSelection = if (isSelected) checked + option else checked - option
-                                if (allowEmpty || updatedSelection.isNotEmpty()) onCheckedChanged(updatedSelection)
+                            onCheckedChange = { newChecked ->
+                                val next = if (newChecked) checked + option else checked - option
+                                if (allowEmpty || next.isNotEmpty()) onCheckedChanged(next)
                             }
                         )
                     }
